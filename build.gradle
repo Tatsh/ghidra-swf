@@ -51,15 +51,24 @@ task distributeExtension {
 //----------------------END "DO NOT MODIFY" SECTION-------------------------------
 
 repositories {
-	// Declare dependency repositories here.  This is not needed if dependencies are manually 
-	// dropped into the lib/ directory.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html for more info.
-	// Ex: mavenCentral()
+	// Needed only to fetch JUnit for `./gradlew test`; the extension itself has no
+	// external runtime dependencies.
+	mavenCentral()
 }
 
 dependencies {
 	// Any external dependencies added here will automatically be copied to the lib/ directory when
-	// this extension is built.	
+	// this extension is built.  (testImplementation deps are NOT bundled.)
+	testImplementation 'junit:junit:4.13.2'
+}
+
+// Ghidra's buildExtension.gradle puts every Ghidra jar on the `api` configuration, which the
+// test source set inherits, so unit tests under src/test/java compile against the extension and
+// Ghidra classes. Run them with `./gradlew test` (needs network once to fetch JUnit).
+test {
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+	}
 }
 
 // Exclude non-extension files from the built extension archive.
@@ -72,3 +81,29 @@ buildExtension.exclude '**/*.output'
 buildExtension.exclude 'HANDOFF.md'
 buildExtension.exclude '.gitignore'
 buildExtension.exclude '*.zip'
+buildExtension.exclude 'src/test/**'
+buildExtension.exclude 'config/**'
+buildExtension.exclude '.editorconfig'
+// Development / project tooling that must not ship inside the extension archive.
+buildExtension.exclude 'node_modules/**'
+buildExtension.exclude '.yarn/**'
+buildExtension.exclude '.yarnrc.yml'
+buildExtension.exclude 'yarn.lock'
+buildExtension.exclude 'package.json'
+buildExtension.exclude '.github/**'
+buildExtension.exclude '.wiswa-ci/**'
+buildExtension.exclude '.wiswa.jsonnet'
+buildExtension.exclude '.vscode/**'
+buildExtension.exclude 'docs/**'
+buildExtension.exclude '.pre-commit-config.yaml'
+buildExtension.exclude '.prettierignore'
+buildExtension.exclude '.cspellcache'
+buildExtension.exclude '.cz.json'
+buildExtension.exclude '_config.yml'
+buildExtension.exclude 'AGENTS.md'
+buildExtension.exclude 'CLAUDE.md'
+buildExtension.exclude 'CHANGELOG.md'
+buildExtension.exclude 'CONTRIBUTING.md'
+buildExtension.exclude 'SECURITY.md'
+buildExtension.exclude 'CITATION.cff'
+buildExtension.exclude 'CODEOWNERS'

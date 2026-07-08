@@ -1,0 +1,43 @@
+jobs:
+  build:
+    runs-on: 'ubuntu-latest'
+    strategy:
+      fail-fast: false
+      matrix:
+        ghidra:
+          - '12.1'
+    steps:
+      - uses: 'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0'
+        with:
+          persist-credentials: false
+      - name: 'Set up JDK'
+        uses: 'actions/setup-java@v4'
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+      - name: 'Set up Ghidra'
+        uses: 'antoniovazquezblanco/setup-ghidra@v2.0.16'
+        with:
+          auth_token: '${{ secrets.GITHUB_TOKEN }}'
+          version: '${{ matrix.ghidra }}'
+      - name: 'Build extension'
+        run: './gradlew buildExtension'
+      - name: 'Upload extension artifact'
+        uses: 'actions/upload-artifact@v4'
+        with:
+          name: 'ghidra-swf-ghidra${{ matrix.ghidra }}'
+          path: 'dist/*.zip'
+          if-no-files-found: 'error'
+          retention-days: 30
+name: 'Build'
+'on':
+  pull_request:
+    branches:
+      - 'master'
+  push:
+    branches:
+      - 'master'
+  workflow_dispatch:
+permissions:
+  contents: 'read'

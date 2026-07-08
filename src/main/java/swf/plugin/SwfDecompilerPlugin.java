@@ -17,37 +17,37 @@ import ghidra.program.util.ProgramLocation;
  */
 //@formatter:off
 @PluginInfo(
-	status = PluginStatus.STABLE,
-	packageName = "SWF",
-	category = PluginCategoryNames.CODE_VIEWER,
-	shortDescription = "SWF ActionScript decompiler view",
-	description = "Displays reconstructed ActionScript (AVM2/AVM1) for the "
-		+ "function under the cursor in a docked panel."
+    status = PluginStatus.STABLE,
+    packageName = "SWF",
+    category = PluginCategoryNames.CODE_VIEWER,
+    shortDescription = "SWF ActionScript decompiler view",
+    description = "Displays reconstructed ActionScript (AVM2/AVM1) for the "
+        + "function under the cursor in a docked panel."
 )
 //@formatter:on
 public class SwfDecompilerPlugin extends ProgramPlugin {
 
-	private final SwfDecompilerProvider provider;
+    private final SwfDecompilerProvider provider;
 
-	public SwfDecompilerPlugin(PluginTool tool) {
-		super(tool);
-		provider = new SwfDecompilerProvider(tool, getName());
-	}
+    public SwfDecompilerPlugin(PluginTool tool) {
+        super(tool);
+        provider = new SwfDecompilerProvider(tool, getName());
+    }
 
-	@Override
-	protected void programActivated(Program program) {
-		provider.setProgram(program);
-	}
+    @Override
+    protected void programActivated(Program program) {
+        provider.setProgram(program);
+    }
 
-	@Override
-	protected void programDeactivated(Program program) {
-		provider.setProgram(null);
-	}
+    @Override
+    protected void programDeactivated(Program program) {
+        provider.setProgram(null);
+    }
 
-	@Override
-	protected void locationChanged(ProgramLocation loc) {
-		if (loc != null) {
-			provider.showAddress(loc.getAddress());
-		}
-	}
+    @Override
+    protected void locationChanged(ProgramLocation loc) {
+        if (loc != null) {
+            provider.showAddress(loc.getAddress());
+        }
+    }
 }
