@@ -1,0 +1,179 @@
+# SLEIGH disassembly for ActionScript Virtual Machine 1 (SWF action) bytecode.
+#
+# AVM1 is a stack machine. Action records with code < 0x80 are a single byte.
+# Records with code >= 0x80 carry a UI16 length followed by that many payload
+# bytes. Control-flow actions (Jump/If) have a fixed 2-byte payload and are
+# modeled fully here; other length-prefixed actions are decoded as a header
+# (opcode + length) and their payload is laid out by the AVM1 analyzer, which
+# also fixes fall-through to the next action.
+
+define endian=little;
+define alignment=1;
+
+define space ram      type=ram_space      size=4 default;
+define space register type=register_space  size=4;
+
+define register offset=0x00 size=4 [ PC SP ];
+define register offset=0x10 size=4 [ return_value a0 ];
+
+define token action (8)
+    aop = (0,7)
+;
+define token len16 (16)
+    alen = (0,15)
+;
+define token off16 (16)
+    aoff = (0,15) signed
+    uoff = (0,15)
+;
+
+macro push(v) {
+    SP = SP - 4;
+    *[ram]:4 SP = v;
+}
+macro pop(v) {
+    v = *[ram]:4 SP;
+    SP = SP + 4;
+}
+
+define pcodeop actionOp;
+define pcodeop getVariable;
+define pcodeop setVariable;
+define pcodeop getMember;
+define pcodeop setMember;
+define pcodeop callFunction;
+define pcodeop callMethod;
+define pcodeop newObject;
+define pcodeop newMethod;
+define pcodeop getProperty;
+define pcodeop setProperty;
+define pcodeop trace;
+define pcodeop gotoFrame;
+define pcodeop getUrl;
+define pcodeop setTarget;
+define pcodeop constantPool;
+define pcodeop storeRegister;
+define pcodeop defineFunction;
+define pcodeop actionPush;
+define pcodeop withOp;
+define pcodeop throwOp;
+define pcodeop castOp;
+
+# ---------------------------------------------------------------------------
+# Single-byte actions (code < 0x80)
+# ---------------------------------------------------------------------------
+:nextframe    is aop=0x04 { actionOp(); }
+:prevframe    is aop=0x05 { actionOp(); }
+:play         is aop=0x06 { actionOp(); }
+:stop         is aop=0x07 { actionOp(); }
+:togglequality is aop=0x08 { actionOp(); }
+:stopsounds   is aop=0x09 { actionOp(); }
+:add          is aop=0x0a { local x:4; local y:4; pop(y); pop(x); push(x + y); }
+:subtract     is aop=0x0b { local x:4; local y:4; pop(y); pop(x); push(x - y); }
+:multiply     is aop=0x0c { local x:4; local y:4; pop(y); pop(x); push(x * y); }
+:divide       is aop=0x0d { local x:4; local y:4; pop(y); pop(x); push(x / y); }
+:equals       is aop=0x0e { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x == y); push(_r); }
+:less         is aop=0x0f { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x s< y); push(_r); }
+:and          is aop=0x10 { local x:4; local y:4; pop(y); pop(x); push(x & y); }
+:or           is aop=0x11 { local x:4; local y:4; pop(y); pop(x); push(x | y); }
+:not          is aop=0x12 { local x:4; pop(x); local _r:4 = zext(x == 0); push(_r); }
+:stringequals is aop=0x13 { local x:4; local y:4; pop(y); pop(x); local _r:4 = actionOp(); push(_r); }
+:stringlength is aop=0x14 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:stringextract is aop=0x15 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:pop          is aop=0x17 { local x:4; pop(x); }
+:tointeger    is aop=0x18 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:getvariable  is aop=0x1c { local x:4; pop(x); local _r:4 = getVariable(x); push(_r); }
+:setvariable  is aop=0x1d { local v:4; local n:4; pop(v); pop(n); setVariable(n, v); }
+:settarget2   is aop=0x20 { local x:4; pop(x); setTarget(x); }
+:stringadd    is aop=0x21 { local x:4; local y:4; pop(y); pop(x); local _r:4 = actionOp(); push(_r); }
+:getproperty  is aop=0x22 { local i:4; local t:4; pop(i); pop(t); local _r:4 = getProperty(t, i); push(_r); }
+:setproperty  is aop=0x23 { local v:4; local i:4; local t:4; pop(v); pop(i); pop(t); setProperty(t, i, v); }
+:clonesprite  is aop=0x24 { actionOp(); }
+:removesprite is aop=0x25 { local x:4; pop(x); actionOp(); }
+:trace        is aop=0x26 { local x:4; pop(x); trace(x); }
+:startdrag    is aop=0x27 { actionOp(); }
+:enddrag      is aop=0x28 { actionOp(); }
+:stringless   is aop=0x29 { local x:4; local y:4; pop(y); pop(x); local _r:4 = actionOp(); push(_r); }
+:throw        is aop=0x2a { local x:4; pop(x); throwOp(x); }
+:castop       is aop=0x2b { local x:4; local y:4; pop(y); pop(x); local _r:4 = castOp(x, y); push(_r); }
+:implementsop is aop=0x2c { actionOp(); }
+:randomnumber is aop=0x30 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:mbstringlength is aop=0x31 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:chartoascii  is aop=0x32 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:asciitochar  is aop=0x33 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:gettime      is aop=0x34 { local _r:4 = actionOp(); push(_r); }
+:mbstringextract is aop=0x35 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:mbchartoascii is aop=0x36 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:mbasciitochar is aop=0x37 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:delete       is aop=0x3a { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:delete2      is aop=0x3b { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:definelocal  is aop=0x3c { local v:4; local n:4; pop(v); pop(n); setVariable(n, v); }
+:callfunction is aop=0x3d { local n:4; pop(n); local _r:4 = callFunction(n); push(_r); }
+:return       is aop=0x3e { local x:4; pop(x); return_value = x; return [0:4]; }
+:modulo       is aop=0x3f { local x:4; local y:4; pop(y); pop(x); push(x % y); }
+:newobject    is aop=0x40 { local n:4; pop(n); local _r:4 = newObject(n); push(_r); }
+:definelocal2 is aop=0x41 { local n:4; pop(n); actionOp(); }
+:initarray    is aop=0x42 { local _r:4 = newObject(0:4); push(_r); }
+:initobject   is aop=0x43 { local _r:4 = newObject(0:4); push(_r); }
+:typeof       is aop=0x44 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:targetpath   is aop=0x45 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:enumerate    is aop=0x46 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:add2         is aop=0x47 { local x:4; local y:4; pop(y); pop(x); push(x + y); }
+:less2        is aop=0x48 { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x s< y); push(_r); }
+:equals2      is aop=0x49 { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x == y); push(_r); }
+:tonumber     is aop=0x4a { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:tostring     is aop=0x4b { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:pushduplicate is aop=0x4c { local x:4; x = *[ram]:4 SP; push(x); }
+:stackswap    is aop=0x4d { local a:4; local b:4; pop(a); pop(b); push(a); push(b); }
+:getmember    is aop=0x4e { local n:4; local o:4; pop(n); pop(o); local _r:4 = getMember(o, n); push(_r); }
+:setmember    is aop=0x4f { local v:4; local n:4; local o:4; pop(v); pop(n); pop(o); setMember(o, n, v); }
+:increment    is aop=0x50 { local x:4; pop(x); push(x + 1); }
+:decrement    is aop=0x51 { local x:4; pop(x); push(x - 1); }
+:callmethod   is aop=0x52 { local n:4; local o:4; pop(n); pop(o); local _r:4 = callMethod(o, n); push(_r); }
+:newmethod    is aop=0x53 { local n:4; local o:4; pop(n); pop(o); local _r:4 = newMethod(o, n); push(_r); }
+:instanceof   is aop=0x54 { local x:4; local y:4; pop(y); pop(x); local _r:4 = actionOp(); push(_r); }
+:enumerate2   is aop=0x55 { local x:4; pop(x); local _r:4 = actionOp(); push(_r); }
+:bitand       is aop=0x60 { local x:4; local y:4; pop(y); pop(x); push(x & y); }
+:bitor        is aop=0x61 { local x:4; local y:4; pop(y); pop(x); push(x | y); }
+:bitxor       is aop=0x62 { local x:4; local y:4; pop(y); pop(x); push(x ^ y); }
+:bitlshift    is aop=0x63 { local x:4; local y:4; pop(y); pop(x); push(x << y); }
+:bitrshift    is aop=0x64 { local x:4; local y:4; pop(y); pop(x); push(x s>> y); }
+:biturshift   is aop=0x65 { local x:4; local y:4; pop(y); pop(x); push(x >> y); }
+:strictequals is aop=0x66 { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x == y); push(_r); }
+:greater      is aop=0x67 { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x s> y); push(_r); }
+:stringgreater is aop=0x68 { local x:4; local y:4; pop(y); pop(x); local _r:4 = actionOp(); push(_r); }
+:extends      is aop=0x69 { actionOp(); }
+
+# ---------------------------------------------------------------------------
+# Control-flow actions with fixed 2-byte payloads (fully modeled).
+# The branch offset is relative to the byte AFTER the offset field.
+# ---------------------------------------------------------------------------
+brtgt: reloc is aoff [ reloc = inst_next + aoff; ] { export *[ram]:4 reloc; }
+
+:jump brtgt is aop=0x99; alen=2; brtgt { goto brtgt; }
+:if brtgt   is aop=0x9d; alen=2; brtgt { local c:4; pop(c); if (c != 0) goto brtgt; }
+
+# GotoFrame: UI16 frame number.
+:gotoframe uoff is aop=0x81; alen=2; uoff { local f:4 = uoff; gotoFrame(f); }
+
+# ---------------------------------------------------------------------------
+# Length-prefixed actions with variable payloads. SLEIGH decodes the header
+# (opcode + UI16 length); the AVM1 analyzer lays out the payload and sets
+# fall-through. Displayed as "name len=N".
+# ---------------------------------------------------------------------------
+:push "len="^alen     is aop=0x96; alen { actionPush(); }
+:constantpool "len="^alen is aop=0x88; alen { constantPool(); }
+:storeregister "len="^alen is aop=0x87; alen { storeRegister(); }
+:definefunction "len="^alen is aop=0x9b; alen { defineFunction(); }
+:definefunction2 "len="^alen is aop=0x8e; alen { defineFunction(); }
+:geturl "len="^alen   is aop=0x83; alen { getUrl(); }
+:geturl2 "len="^alen  is aop=0x9a; alen { getUrl(); }
+:settarget "len="^alen is aop=0x8b; alen { setTarget(0:4); }
+:gotolabel "len="^alen is aop=0x8c; alen { gotoFrame(0:4); }
+:waitforframe "len="^alen is aop=0x8a; alen { actionOp(); }
+:waitforframe2 "len="^alen is aop=0x8d; alen { actionOp(); }
+:gotoframe2 "len="^alen is aop=0x9f; alen { gotoFrame(0:4); }
+:with_ "len="^alen    is aop=0x94; alen { withOp(); }
+
+# End of action list (0x00) terminates.
+:endaction is aop=0x00 { return [0:4]; }

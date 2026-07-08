@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_definitions>
+  <language processor="AVM2"
+            endian="little"
+            size="32"
+            variant="default"
+            version="1.0"
+            slafile="avm2.sla"
+            processorspec="avm2.pspec"
+            id="AVM2:LE:32:default">
+    <description>ActionScript Virtual Machine 2 (ABC) bytecode</description>
+    <compiler name="default" spec="avm2.cspec" id="default"/>
+  </language>
+</language_definitions>

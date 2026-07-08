@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_definitions>
+  <language processor="AVM1"
+            endian="little"
+            size="32"
+            variant="default"
+            version="1.0"
+            slafile="avm1.sla"
+            processorspec="avm1.pspec"
+            id="AVM1:LE:32:default">
+    <description>ActionScript Virtual Machine 1 (SWF action) bytecode</description>
+    <compiler name="default" spec="avm1.cspec" id="default"/>
+  </language>
+</language_definitions>

@@ -1,0 +1,296 @@
+# SLEIGH disassembly for ActionScript Virtual Machine 2 (ABC) bytecode.
+#
+# AVM2 is a stack machine. Operand indices use LEB128 variable-length
+# unsigned integers (u30/u32); branch offsets use a fixed 3-byte signed
+# little-endian value (s24). We model a value stack in a dedicated space so
+# the decompiler tracks data flow, give real p-code to the common opcodes,
+# and expose ActionScript-specific opcodes as CALLOTHER black boxes.
+# Constant-pool / multiname indices are printed as immediates; the SWF
+# analyzer attaches EOL comments resolving them to names.
+
+define endian=little;
+define alignment=1;
+
+define space ram          type=ram_space      size=4 default;
+define space register     type=register_space  size=4;
+
+define register offset=0x00 size=4 [ PC SP ];
+define register offset=0x10 size=4 [ return_value a0 ];
+
+define token opcode (8)
+    op = (0,7)
+;
+
+# One 8-bit token per LEB byte position. bN_c is the continuation bit,
+# bN_v the 7 value bits. Distinct tokens let the recursive uleb subtable
+# constrain each successive byte's continuation flag independently.
+define token lb0 (8)  b0c=(7,7) b0v=(0,6) imm8=(0,7) simm8=(0,7) signed ;
+define token lb2 (8)  b2c=(7,7) b2v=(0,6) ;
+define token off24 (24)
+    s24 = (0,23) signed
+;
+
+# LEB128 index operands. SLEIGH cannot recombine the 7-bit groups into the
+# full value (its size checker rejects reading a recursive sub-operand in
+# arithmetic), but the recursion yields the exact instruction LENGTH from
+# the continuation bits, and the exported value is the low 7 bits (exact for
+# indices < 128, the common case). The AVM2 analyzer attaches the true
+# decoded value and the resolved constant-pool name as a comment.
+# Two aliases (idx / idx2) let one instruction carry two LEB operands.
+idx: b0v         is b0c=0 & b0v          { export *[const]:4 b0v; }
+idx: b0v^"+"^idx is b0c=1 & b0v ; idx    { export *[const]:4 b0v; }
+
+idx2: b2v          is b2c=0 & b2v         { export *[const]:4 b2v; }
+idx2: b2v^"+"^idx2 is b2c=1 & b2v ; idx2  { export *[const]:4 b2v; }
+
+# Signed 8-bit immediate (pushbyte).
+sb: simm8 is simm8 { export *[const]:4 simm8; }
+# Unsigned 8-bit immediates (two aliases: debug type + debug register).
+u8:  imm8 is imm8 { export *[const]:4 imm8; }
+u8b: imm8 is imm8 { export *[const]:4 imm8; }
+# Signed 24-bit branch displacement relative to the next instruction.
+rel: reloc is s24 [ reloc = inst_next + s24; ] { export *[ram]:4 reloc; }
+
+macro push(v) {
+    SP = SP - 4;
+    *[ram]:4 SP = v;
+}
+macro pop(v) {
+    v = *[ram]:4 SP;
+    SP = SP + 4;
+}
+
+define pcodeop getProperty;
+define pcodeop setProperty;
+define pcodeop initProperty;
+define pcodeop deleteProperty;
+define pcodeop findProperty;
+define pcodeop findPropStrict;
+define pcodeop getLex;
+define pcodeop callProperty;
+define pcodeop callPropVoid;
+define pcodeop callSuper;
+define pcodeop constructProp;
+define pcodeop constructObject;
+define pcodeop constructSuper;
+define pcodeop newObject;
+define pcodeop newArray;
+define pcodeop newClass;
+define pcodeop newFunction;
+define pcodeop newActivation;
+define pcodeop newCatch;
+define pcodeop coerce;
+define pcodeop asType;
+define pcodeop isType;
+define pcodeop convert;
+define pcodeop getSlot;
+define pcodeop setSlot;
+define pcodeop getGlobalScope;
+define pcodeop pushScope;
+define pcodeop pushWith;
+define pcodeop getScopeObject;
+define pcodeop typeOf;
+define pcodeop inOp;
+define pcodeop instanceOf;
+define pcodeop hasNext;
+define pcodeop nextName;
+define pcodeop nextValue;
+define pcodeop throwError;
+define pcodeop applyType;
+define pcodeop getDescendants;
+define pcodeop escXml;
+define pcodeop checkFilter;
+define pcodeop debugOp;
+define pcodeop lookupSwitch;
+define pcodeop dxns;
+define pcodeop unknownOp;
+
+# --- No-operand stack ops --------------------------------------------------
+:nop           is op=0x02 { }
+:pop           is op=0x29 { local x:4; pop(x); }
+:dup           is op=0x2a { local x:4; x = *[ram]:4 SP; push(x); }
+:swap          is op=0x2b { local a:4; local b:4; pop(a); pop(b); push(a); push(b); }
+:pushnull      is op=0x20 { push(0:4); }
+:pushundefined is op=0x21 { push(0:4); }
+:pushtrue      is op=0x26 { push(1:4); }
+:pushfalse     is op=0x27 { push(0:4); }
+:pushnan       is op=0x28 { push(0:4); }
+
+:pushbyte sb is op=0x24; sb  { push(sb); }
+:pushshort idx is op=0x25; idx  { push(idx); }
+:pushstring idx is op=0x2c; idx  { push(idx); }
+:pushint idx is op=0x2d; idx  { push(idx); }
+:pushuint idx is op=0x2e; idx  { push(idx); }
+:pushdouble idx is op=0x2f; idx  { push(idx); }
+:pushfloat idx is op=0x22; idx  { push(idx); }
+:pushfloat4 idx is op=0x54; idx  { push(idx); }
+:pushnamespace idx is op=0x31; idx { push(idx); }
+
+# --- Local register access -------------------------------------------------
+:getlocal0 is op=0xd0 { push(0:4); }
+:getlocal1 is op=0xd1 { push(0:4); }
+:getlocal2 is op=0xd2 { push(0:4); }
+:getlocal3 is op=0xd3 { push(0:4); }
+:setlocal0 is op=0xd4 { local x:4; pop(x); }
+:setlocal1 is op=0xd5 { local x:4; pop(x); }
+:setlocal2 is op=0xd6 { local x:4; pop(x); }
+:setlocal3 is op=0xd7 { local x:4; pop(x); }
+:getlocal  idx is op=0x62; idx { push(idx); }
+:setlocal  idx is op=0x63; idx { local x:4; pop(x); }
+:kill      idx is op=0x08; idx { }
+:inclocal  idx is op=0x92; idx { }
+:declocal  idx is op=0x94; idx { }
+:inclocal_i idx is op=0xc2; idx { }
+:declocal_i idx is op=0xc3; idx { }
+
+# --- Arithmetic / logic ----------------------------------------------------
+:add        is op=0xa0 { local x:4; local y:4; pop(y); pop(x); push(x + y); }
+:subtract   is op=0xa1 { local x:4; local y:4; pop(y); pop(x); push(x - y); }
+:multiply   is op=0xa2 { local x:4; local y:4; pop(y); pop(x); push(x * y); }
+:divide     is op=0xa3 { local x:4; local y:4; pop(y); pop(x); push(x / y); }
+:modulo     is op=0xa4 { local x:4; local y:4; pop(y); pop(x); push(x % y); }
+:lshift     is op=0xa5 { local x:4; local y:4; pop(y); pop(x); push(x << y); }
+:rshift     is op=0xa6 { local x:4; local y:4; pop(y); pop(x); push(x s>> y); }
+:urshift    is op=0xa7 { local x:4; local y:4; pop(y); pop(x); push(x >> y); }
+:bitand     is op=0xa8 { local x:4; local y:4; pop(y); pop(x); push(x & y); }
+:bitor      is op=0xa9 { local x:4; local y:4; pop(y); pop(x); push(x | y); }
+:bitxor     is op=0xaa { local x:4; local y:4; pop(y); pop(x); push(x ^ y); }
+:add_i      is op=0xc5 { local x:4; local y:4; pop(y); pop(x); push(x + y); }
+:subtract_i is op=0xc6 { local x:4; local y:4; pop(y); pop(x); push(x - y); }
+:multiply_i is op=0xc7 { local x:4; local y:4; pop(y); pop(x); push(x * y); }
+:negate     is op=0x90 { local x:4; pop(x); push(-x); }
+:negate_i   is op=0xc4 { local x:4; pop(x); push(-x); }
+:increment  is op=0x91 { local x:4; pop(x); push(x + 1); }
+:decrement  is op=0x93 { local x:4; pop(x); push(x - 1); }
+:increment_i is op=0xc0 { local x:4; pop(x); push(x + 1); }
+:decrement_i is op=0xc1 { local x:4; pop(x); push(x - 1); }
+:bitnot     is op=0x97 { local x:4; pop(x); push(~x); }
+:not        is op=0x96 { local x:4; pop(x); local _r:4 = zext(x == 0); push(_r); }
+
+:equals        is op=0xab { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x == y); push(_r); }
+:strictequals  is op=0xac { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x == y); push(_r); }
+:lessthan      is op=0xad { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x s< y); push(_r); }
+:lessequals    is op=0xae { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x s<= y); push(_r); }
+:greaterthan   is op=0xaf { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x s> y); push(_r); }
+:greaterequals is op=0xb0 { local x:4; local y:4; pop(y); pop(x); local _r:4 = zext(x s>= y); push(_r); }
+
+# --- Type conversion / coercion -------------------------------------------
+:convert_s is op=0x70 { local x:4; pop(x); local _r:4 = convert(x); push(_r); }
+:convert_i is op=0x73 { local x:4; pop(x); local _r:4 = convert(x); push(_r); }
+:convert_u is op=0x74 { local x:4; pop(x); local _r:4 = convert(x); push(_r); }
+:convert_d is op=0x75 { local x:4; pop(x); local _r:4 = convert(x); push(_r); }
+:convert_b is op=0x76 { local x:4; pop(x); local _r:4 = convert(x); push(_r); }
+:convert_o is op=0x77 { local x:4; pop(x); local _r:4 = convert(x); push(_r); }
+:coerce_a  is op=0x82 { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:coerce_s  is op=0x85 { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:coerce_b  is op=0x81 { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:coerce_d  is op=0x84 { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:coerce_i  is op=0x83 { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:coerce_u  is op=0x88 { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:coerce_o  is op=0x89 { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:checkfilter is op=0x78 { local x:4; pop(x); local _r:4 = checkFilter(x); push(_r); }
+:esc_xelem is op=0x71 { local x:4; pop(x); local _r:4 = escXml(x); push(_r); }
+:esc_xattr is op=0x72 { local x:4; pop(x); local _r:4 = escXml(x); push(_r); }
+:typeof    is op=0x95 { local x:4; pop(x); local _r:4 = typeOf(x); push(_r); }
+:coerce   idx is op=0x80; idx { local x:4; pop(x); local _r:4 = coerce(x); push(_r); }
+:astype   idx is op=0x86; idx { local x:4; pop(x); local _r:4 = asType(x); push(_r); }
+:astypelate is op=0x87 { local x:4; local y:4; pop(y); pop(x); local _r:4 = asType(x); push(_r); }
+:istype   idx is op=0xb2; idx { local x:4; pop(x); local _r:4 = isType(x); push(_r); }
+:istypelate is op=0xb3 { local x:4; local y:4; pop(y); pop(x); local _r:4 = isType(x); push(_r); }
+:instanceof is op=0xb1 { local x:4; local y:4; pop(y); pop(x); local _r:4 = instanceOf(x, y); push(_r); }
+:in         is op=0xb4 { local x:4; local y:4; pop(y); pop(x); local _r:4 = inOp(x, y); push(_r); }
+
+# --- Property / name access ------------------------------------------------
+:getproperty    idx is op=0x66; idx { local x:4; pop(x); local _r:4 = getProperty(x, idx); push(_r); }
+:setproperty    idx is op=0x61; idx { local val:4; local o:4; pop(val); pop(o); setProperty(o, idx, val); }
+:initproperty   idx is op=0x68; idx { local val:4; local o:4; pop(val); pop(o); initProperty(o, idx, val); }
+:deleteproperty idx is op=0x6a; idx { local o:4; pop(o); local _r:4 = deleteProperty(o, idx); push(_r); }
+:findproperty   idx is op=0x5e; idx { local _r:4 = findProperty(idx); push(_r); }
+:findpropstrict idx is op=0x5d; idx { local _r:4 = findPropStrict(idx); push(_r); }
+:getlex         idx is op=0x60; idx { local _r:4 = getLex(idx); push(_r); }
+:getsuper       idx is op=0x04; idx { local o:4; pop(o); local _r:4 = getProperty(o, idx); push(_r); }
+:setsuper       idx is op=0x05; idx { local val:4; local o:4; pop(val); pop(o); setProperty(o, idx, val); }
+:getdescendants idx is op=0x59; idx { local o:4; pop(o); local _r:4 = getDescendants(o, idx); push(_r); }
+
+# --- Slot access -----------------------------------------------------------
+:getslot idx is op=0x6c; idx { local o:4; pop(o); local _r:4 = getSlot(o, idx); push(_r); }
+:setslot idx is op=0x6d; idx { local val:4; local o:4; pop(val); pop(o); setSlot(o, idx, val); }
+:getglobalslot idx is op=0x6e; idx { local _r:4 = getSlot(0:4, idx); push(_r); }
+:setglobalslot idx is op=0x6f; idx { local val:4; pop(val); setSlot(0:4, idx, val); }
+
+# --- Scope stack -----------------------------------------------------------
+:pushscope      is op=0x30 { local x:4; pop(x); pushScope(x); }
+:pushwith       is op=0x1c { local x:4; pop(x); pushWith(x); }
+:popscope       is op=0x1d { }
+:getglobalscope is op=0x64 { local _r:4 = getGlobalScope(); push(_r); }
+:getscopeobject u8 is op=0x65; u8 { local _r:4 = getScopeObject(u8); push(_r); }
+:newactivation  is op=0x57 { local _r:4 = newActivation(); push(_r); }
+
+# --- Calls / construction --------------------------------------------------
+:call        idx is op=0x41; idx { local f:4; local o:4; pop(o); pop(f); local _r:4 = callProperty(f, o); push(_r); }
+:construct   idx is op=0x42; idx { local f:4; pop(f); local _r:4 = constructObject(f, idx); push(_r); }
+:callproperty  idx^", "^idx2 is op=0x46; idx; idx2 { local _r:4 = callProperty(idx, idx2); push(_r); }
+:callproplex   idx^", "^idx2 is op=0x4c; idx; idx2 { local _r:4 = callProperty(idx, idx2); push(_r); }
+:callpropvoid  idx^", "^idx2 is op=0x4f; idx; idx2 { callPropVoid(idx, idx2); }
+:callsuper     idx^", "^idx2 is op=0x45; idx; idx2 { local _r:4 = callSuper(idx, idx2); push(_r); }
+:callsupervoid idx^", "^idx2 is op=0x4e; idx; idx2 { callSuper(idx, idx2); }
+:constructprop idx^", "^idx2 is op=0x4a; idx; idx2 { local _r:4 = constructProp(idx, idx2); push(_r); }
+:constructsuper idx is op=0x49; idx { constructSuper(idx); }
+:callstatic  idx^", "^idx2 is op=0x44; idx; idx2 { local _r:4 = callProperty(idx, idx2); push(_r); }
+:callmethod  idx^", "^idx2 is op=0x43; idx; idx2 { local _r:4 = callProperty(idx, idx2); push(_r); }
+:applytype   idx is op=0x53; idx { local _r:4 = applyType(idx); push(_r); }
+:newobject   idx is op=0x55; idx { local _r:4 = newObject(idx); push(_r); }
+:newarray    idx is op=0x56; idx { local _r:4 = newArray(idx); push(_r); }
+:newclass    idx is op=0x58; idx { local b:4; pop(b); local _r:4 = newClass(b, idx); push(_r); }
+:newcatch    idx is op=0x5a; idx { local _r:4 = newCatch(idx); push(_r); }
+:newfunction idx is op=0x40; idx { local _r:4 = newFunction(idx); push(_r); }
+:finddef     idx is op=0x5f; idx { local _r:4 = getLex(idx); push(_r); }
+
+# --- Iteration -------------------------------------------------------------
+:nextname  is op=0x1e { local a:4; local b:4; pop(b); pop(a); local _r:4 = nextName(a, b); push(_r); }
+:nextvalue is op=0x23 { local a:4; local b:4; pop(b); pop(a); local _r:4 = nextValue(a, b); push(_r); }
+:hasnext   is op=0x1f { local a:4; local b:4; pop(b); pop(a); local _r:4 = hasNext(a, b); push(_r); }
+:hasnext2 idx^", "^idx2 is op=0x32; idx; idx2 { local _r:4 = hasNext(idx, idx2); push(_r); }
+
+# --- Control flow ----------------------------------------------------------
+:jump   rel is op=0x10; rel  { goto rel; }
+:iftrue rel is op=0x11; rel  { local x:4; pop(x); if (x != 0) goto rel; }
+:iffalse rel is op=0x12; rel { local x:4; pop(x); if (x == 0) goto rel; }
+:ifeq   rel is op=0x13; rel  { local x:4; local y:4; pop(y); pop(x); if (x == y) goto rel; }
+:ifne   rel is op=0x14; rel  { local x:4; local y:4; pop(y); pop(x); if (x != y) goto rel; }
+:iflt   rel is op=0x15; rel  { local x:4; local y:4; pop(y); pop(x); if (x s< y) goto rel; }
+:ifle   rel is op=0x16; rel  { local x:4; local y:4; pop(y); pop(x); if (x s<= y) goto rel; }
+:ifgt   rel is op=0x17; rel  { local x:4; local y:4; pop(y); pop(x); if (x s> y) goto rel; }
+:ifge   rel is op=0x18; rel  { local x:4; local y:4; pop(y); pop(x); if (x s>= y) goto rel; }
+:ifstricteq rel is op=0x19; rel { local x:4; local y:4; pop(y); pop(x); if (x == y) goto rel; }
+:ifstrictne rel is op=0x1a; rel { local x:4; local y:4; pop(y); pop(x); if (x != y) goto rel; }
+:ifnlt  rel is op=0x0c; rel  { local x:4; local y:4; pop(y); pop(x); if (x s>= y) goto rel; }
+:ifnle  rel is op=0x0d; rel  { local x:4; local y:4; pop(y); pop(x); if (x s> y) goto rel; }
+:ifngt  rel is op=0x0e; rel  { local x:4; local y:4; pop(y); pop(x); if (x s<= y) goto rel; }
+:ifnge  rel is op=0x0f; rel  { local x:4; local y:4; pop(y); pop(x); if (x s< y) goto rel; }
+:label  is op=0x09 { }
+
+:returnvoid is op=0x47 { return [0:4]; }
+:returnvalue is op=0x48 { local x:4; pop(x); return_value = x; return [0:4]; }
+:throw is op=0x03 { local x:4; pop(x); throwError(x); }
+
+:lookupswitch rel^", "^idx is op=0x1b; rel; idx {
+    local sel:4; pop(sel);
+    lookupSwitch(sel, idx);
+    goto rel;
+}
+
+# --- Debug -----------------------------------------------------------------
+# Debug metadata opcodes carry no runtime effect; emit no p-code so they do
+# not clutter the decompiler.
+:debug u8^", "^idx^", "^u8b^", "^idx2 is op=0xef; u8; idx; u8b; idx2 { }
+:debugline idx is op=0xf0; idx { }
+:debugfile idx is op=0xf1; idx { }
+:dxns idx is op=0x06; idx { }
+:dxnslate is op=0x07 { local x:4; pop(x); }
+:bkpt is op=0x01 { }
+:timestamp is op=0xf3 { }
+:concat is op=0x9a { local x:4; local y:4; pop(y); pop(x); local _r:4 = callProperty(x, y); push(_r); }
+
+# --- Catch-all for undefined / rare opcodes -------------------------------
+:db_unknown op is op { unknownOp(op:1); }
