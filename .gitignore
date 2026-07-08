@@ -36,3 +36,4 @@
 /dist/
 node_modules/
 .gradle/
+/.claude/scheduled_tasks.lock

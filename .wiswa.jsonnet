@@ -22,6 +22,7 @@
     '*.sla',
     '.gradle/',
     '/build/',
+    '/.claude/scheduled_tasks.lock',
   ],
 
 }
