@@ -1,6 +1,8 @@
 *.kate-swp
 *.log
 *.sla
+*.swf
+*.zip
 *~
 .*.swp
 .*_cache/
@@ -8,6 +10,7 @@
 .coverage
 .cspellcache
 .directory
+.gradle/
 .pnp.*
 /.bash_profile
 /.bashrc
@@ -17,10 +20,14 @@
 /.claude/hooks/inject-standing-instructions.sh
 /.claude/hooks/log-stop-failure.sh
 /.claude/hooks/remind-on-prompt.sh
+/.claude/quota-blocked.json
+/.claude/scheduled_tasks.*
+/.claude/session-recover.js
 /.claude/settings.example.json
 /.claude/settings.local.json
 /.claude/standing-instructions.md
 /.claude/statusline-quota-cache.sh
+/.claude/stop-failure-events.jsonl
 /.gitconfig
 /.gitmodules
 /.idea
@@ -34,6 +41,6 @@
 /HANDOFF.md
 /build/
 /dist/
+/refs/
+/session-recover.yaml
 node_modules/
-.gradle/
-/.claude/scheduled_tasks.*

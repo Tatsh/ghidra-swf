@@ -2,7 +2,7 @@ authors:
   - family-names: 'Udvare'
     given-names: 'Andrew'
 cff-version: '1.2.0'
-date-released: '2026-07-08'
+date-released: '2026-07-28'
 message: 'If you use this software, please cite it as below.'
 title: 'ghidra-swf'
 version: '0.0.0'

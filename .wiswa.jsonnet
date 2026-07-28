@@ -20,9 +20,15 @@
   want_tests: false,
   gitignore+: [
     '*.sla',
+    '*.swf',
+    '*.zip',
     '.gradle/',
-    '/build/',
     '/.claude/scheduled_tasks.*',
+    '/build/',
+    '/refs/',
   ],
-
+  prettierignore+: [
+    '*.gradle',
+    '*.java',
+  ],
 }
