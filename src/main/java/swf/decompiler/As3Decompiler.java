@@ -36,6 +36,8 @@ public final class As3Decompiler {
 
     private boolean withMarks = false;
 
+    private final java.util.Set<String> collectedImports = new java.util.TreeSet<>();
+
     public As3Decompiler(AbcFile abc) {
         this.abc = abc;
         this.pool = abc.pool;
@@ -78,6 +80,19 @@ public final class As3Decompiler {
             sb.append(decompileClass(i, image)).append('\n');
         }
         return finish(sb.toString().replace(FIND_PREFIX, ""));
+    }
+
+    /**
+     * Collects the fully-qualified class names this ABC imports: every external
+     * type the decompiler would emit an {@code import} declaration for, unioned
+     * across all classes. Used to populate Ghidra's Imports node.
+     */
+    public java.util.Set<String> collectImports(byte[] image) {
+        collectedImports.clear();
+        for (int i = 0; i < abc.instances.length; i++) {
+            decompileClass(i, image);
+        }
+        return new java.util.TreeSet<>(collectedImports);
     }
 
     /**
@@ -170,6 +185,7 @@ public final class As3Decompiler {
             fqns.add(fq);
             bySimple.computeIfAbsent(simpleName(fq), k -> new java.util.HashSet<>()).add(fq);
         }
+        collectedImports.addAll(fqns);
         if (fqns.isEmpty()) {
             return unit;
         }

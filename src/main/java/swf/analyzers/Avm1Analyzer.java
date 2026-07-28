@@ -76,16 +76,17 @@ public class Avm1Analyzer extends AbstractAnalyzer {
                 if (code == SwfTagTypes.DO_INIT_ACTION) {
                     actionStart += 2; // UI16 sprite id precedes the action list
                 }
-                processScript(program, image, actionStart, tag.getEndOffset(), scripts, monitor,
-                    log);
+                processScript(program, image, actionStart, tag.getEndOffset(), monitor, log);
+                fillUndefined(program, actionStart, tag.getEndOffset(), monitor);
                 scripts++;
             }
         }
+        markEntryPoint(program, swf, log);
         ghidra.util.Msg.info(this, "AVM1: disassembled " + scripts + " action script(s).");
         return true;
     }
 
-    private void processScript(Program program, byte[] image, long start, long end, int index,
+    private void processScript(Program program, byte[] image, long start, long end,
             TaskMonitor monitor, MessageLog log) throws CancelledException {
         List<Avm1Action> actions = Avm1Action.parse(image, start, end);
         if (actions.isEmpty()) {
@@ -93,14 +94,22 @@ public class Avm1Analyzer extends AbstractAnalyzer {
         }
         Listing listing = program.getListing();
         Address scriptEntry = addr(program, start);
+        Address scriptLast = addr(program, end - 1);
+        // Idempotent: if the entry already lies inside a function (this script from a
+        // prior analysis, or a nested DefineFunction Ghidra created), leave it alone
+        // rather than clobber it or overlap it.
+        if (program.getFunctionManager().getFunctionContaining(scriptEntry) != null) {
+            return;
+        }
+        String name = String.format("SCR_%08X", start);
         try {
-            program.getSymbolTable().createLabel(scriptEntry, "action_script_" + index,
-                SourceType.IMPORTED);
-            program.getFunctionManager().createFunction("action_script_" + index, scriptEntry,
-                new AddressSet(scriptEntry, addr(program, end - 1)), SourceType.IMPORTED);
+            // Clear any stale data at the entry (for example a byte array left by a
+            // previous fill pass) so the function can be created cleanly.
+            listing.clearCodeUnits(scriptEntry, scriptLast, false);
+            program.getSymbolTable().createLabel(scriptEntry, name, SourceType.IMPORTED);
+            createScriptFunction(program, name, scriptEntry, scriptLast, log);
             String as = new swf.decompiler.Avm1Decompiler(image).decompile(start, end, 1);
-            listing.setComment(scriptEntry, CommentType.PLATE,
-                "action_script_" + index + " {\n" + as + "}");
+            listing.setComment(scriptEntry, CommentType.PLATE, name + " {\n" + as + "}");
         }
         catch (Exception e) {
             log.appendMsg("AVM1: script setup issue: " + e.getMessage());
@@ -129,6 +138,73 @@ public class Avm1Analyzer extends AbstractAnalyzer {
                 if (insn != null && action.getEndOffset() < end) {
                     insn.setFallThrough(addr(program, action.getEndOffset()));
                 }
+            }
+        }
+    }
+
+    /**
+     * Marks the movie's execution entry point. AVM1 has no header-declared entry
+     * offset; the player starts at the first DoAction on frame 1 of the main
+     * timeline, i.e. the first top-level DoAction tag. That address is registered
+     * as a Ghidra external entry point and labelled {@code entry}.
+     */
+    private void markEntryPoint(Program program, SwfFile swf, MessageLog log) {
+        for (SwfTag tag : swf.getTags()) {
+            if (tag.getCode() != SwfTagTypes.DO_ACTION) {
+                continue;
+            }
+            Address entry = addr(program, tag.getDataOffset());
+            try {
+                program.getSymbolTable().addExternalEntryPoint(entry);
+                program.getSymbolTable().createLabel(entry, "entry", SourceType.IMPORTED);
+            }
+            catch (Exception e) {
+                log.appendMsg("AVM1: entry-point markup issue: " + e.getMessage());
+            }
+            return;
+        }
+    }
+
+    /**
+     * Defines any byte left undefined in an action script's range as a byte
+     * array, so payload gaps between disassembled actions are not shown as
+     * {@code ??} in the listing.
+     */
+    private void fillUndefined(Program program, long start, long end, TaskMonitor monitor) {
+        if (end <= start) {
+            return;
+        }
+        Listing listing = program.getListing();
+        try {
+            AddressSet set = new AddressSet(addr(program, start), addr(program, end - 1));
+            for (var range : listing.getUndefinedRanges(set, true, monitor)) {
+                listing.createData(range.getMinAddress(),
+                    new ArrayDataType(ByteDataType.dataType, (int) range.getLength(), 1));
+            }
+        }
+        catch (Exception e) {
+            // Best-effort: any bytes that cannot be defined stay undefined.
+        }
+    }
+
+    /**
+     * Creates the script function, preferring the whole action range as its body
+     * but falling back to a single-address body when that range overlaps a
+     * function Ghidra already created (for example a nested DefineFunction).
+     */
+    private void createScriptFunction(Program program, String name, Address entry, Address last,
+            MessageLog log) {
+        var functions = program.getFunctionManager();
+        try {
+            functions.createFunction(name, entry, new AddressSet(entry, last),
+                SourceType.IMPORTED);
+        }
+        catch (Exception e) {
+            try {
+                functions.createFunction(name, entry, new AddressSet(entry), SourceType.IMPORTED);
+            }
+            catch (Exception e2) {
+                log.appendMsg("AVM1: could not create " + name + ": " + e2.getMessage());
             }
         }
     }

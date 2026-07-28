@@ -52,6 +52,11 @@ idiomatic ActionScript.
   `while` / `do`-`while` / `switch` and `try`/`catch`/`finally`, with a labelled-`goto` fallback
   for irreducible shapes. Emits `import` declarations for referenced classes and uses short names.
   AVM1 register operands are resolved to `this` / `_root` / parameter names.
+- **Resource extraction** — a docked **SWF Resources** panel lists embedded sounds, images, and
+  binary data with address, name, type, and size, and exports them as repaired, self-contained
+  files: MP3 (with the `SeekSamples` prefix stripped, or stream blocks concatenated), WAV (PCM),
+  PNG (lossless bitmaps rebuilt), JPEG (the shared `JPEGTables` merged), and magic-sniffed binary.
+  Export selected items or all at once.
 
 ## Requirements
 
@@ -106,6 +111,22 @@ only as a format reference during development.)
   (AVM2) / action script (AVM1).
 - **Ghidra decompiler** — Ghidra's own decompiler runs on the SLEIGH p-code and yields C-like
   pseudocode; useful for low-level data-flow.
+
+## Extracting resources
+
+Enable the _SWF resources view_ plugin (**File → Configure**, under the "SWF" package). The docked
+**SWF Resources** window lists every embedded sound, image, and binary-data asset with its address,
+name, type, and size. Double-click a row to jump to the defining tag in the Listing. The toolbar
+has **Export Selected** and **Export All** buttons that write repaired, self-contained files to a
+folder you choose:
+
+- **Sounds** — MP3 (the `SeekSamples` prefix is stripped, and streaming sound is reassembled from
+  its blocks), WAV (uncompressed PCM). ADPCM, Nellymoser, and Speex are exported as raw data.
+- **Images** — PNG (lossless bitmaps are zlib-inflated and rebuilt), JPEG (the shared `JPEGTables`
+  are merged and the erroneous marker removed). PNG or GIF stored in a `DefineBits*` tag is
+  detected by its magic bytes.
+- **Binary** — `DefineBinaryData` is written with an extension sniffed from its magic bytes (a
+  nested `.swf`, `.png`, and so on).
 
 ## Notes on the AVM2 SLEIGH design
 
