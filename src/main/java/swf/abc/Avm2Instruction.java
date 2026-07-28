@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A decoded AVM2 instruction: opcode, resolved operand values and the byte
- * range it occupies. Branch offsets are stored as absolute code-relative
- * targets (byte offset from the start of the method body's code).
+ * A decoded AVM2 instruction: opcode, resolved operand values and the byte range it occupies.
+ * Branch offsets are stored as absolute code-relative targets (byte offset from the start of the
+ * method body's code).
  */
 public final class Avm2Instruction {
 
@@ -56,9 +56,8 @@ public final class Avm2Instruction {
     }
 
     /**
-     * Decodes a whole method body's code (bytes at [codeStart, codeStart+len))
-     * into instructions. Offsets in the returned instructions are relative to
-     * codeStart.
+     * Decodes a whole method body's code (bytes at [codeStart, codeStart+len)) into instructions.
+     * Offsets in the returned instructions are relative to codeStart.
      */
     public static List<Avm2Instruction> decode(byte[] image, long codeStart, int codeLen)
             throws IOException {
@@ -71,7 +70,7 @@ public final class Avm2Instruction {
             Avm2Ops.Op op = Avm2Ops.get(opcode);
             if (op == null) {
                 out.add(new Avm2Instruction(pos, opcode, null, new int[0],
-                    (int) (r.getPosition() - codeStart) - pos, null));
+                        (int) (r.getPosition() - codeStart) - pos, null));
                 continue;
             }
             List<Integer> ops = new ArrayList<>();

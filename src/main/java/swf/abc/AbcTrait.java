@@ -3,8 +3,8 @@ package swf.abc;
 import java.io.IOException;
 
 /**
- * A traits_info record: a named member (slot, method, getter, setter, class,
- * function or const) belonging to an instance, class, script or activation.
+ * A traits_info record: a named member (slot, method, getter, setter, class, function or const)
+ * belonging to an instance, class, script or activation.
  */
 public final class AbcTrait {
 
@@ -85,12 +85,11 @@ public final class AbcTrait {
             for (int i = 0; i < count; i++) {
                 metadata[i] = r.readU30();
             }
-        }
-        else {
+        } else {
             metadata = new int[0];
         }
-        return new AbcTrait(nameIndex, kind, attributes, slotId, typeOrIndex, valueIndex,
-            valueKind, metadata);
+        return new AbcTrait(nameIndex, kind, attributes, slotId, typeOrIndex, valueIndex, valueKind,
+                metadata);
     }
 
     static AbcTrait[] parseTraits(AbcReader r) throws IOException {
@@ -103,7 +102,7 @@ public final class AbcTrait {
     }
 
     public boolean isMethodKind() {
-        return kind == KIND_METHOD || kind == KIND_GETTER || kind == KIND_SETTER ||
-            kind == KIND_FUNCTION;
+        return kind == KIND_METHOD || kind == KIND_GETTER || kind == KIND_SETTER
+                || kind == KIND_FUNCTION;
     }
 }

@@ -33,12 +33,11 @@ import swf.format.SwfTag;
 import swf.format.SwfTagTypes;
 
 /**
- * Loader for Adobe SWF (Shockwave Flash) files. Decompresses CWS/ZWS bodies
- * to a flat image, maps it as a single memory block whose addresses equal
- * file offsets, and marks up the movie header and every tag. When the movie
- * carries AVM2 (DoABC) bytecode it loads under the AVM2 processor so the
- * disassembler and decompiler operate on ActionScript byte code; otherwise
- * it falls back to AVM1 action bytecode.
+ * Loader for Adobe SWF (Shockwave Flash) files. Decompresses CWS/ZWS bodies to a flat image, maps
+ * it as a single memory block whose addresses equal file offsets, and marks up the movie header and
+ * every tag. When the movie carries AVM2 (DoABC) bytecode it loads under the AVM2 processor so the
+ * disassembler and decompiler operate on ActionScript byte code; otherwise it falls back to AVM1
+ * action bytecode.
  */
 public class SwfLoader extends AbstractProgramWrapperLoader {
 
@@ -67,13 +66,13 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             if (swf.hasAvm2Code()) {
                 languageId = "AVM2:LE:32:default";
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // Fall back to AVM1; a truncated or exotic file can still be inspected.
         }
 
         loadSpecs.add(new LoadSpec(this, 0,
-            new ghidra.program.model.lang.LanguageCompilerSpecPair(languageId, "default"), true));
+                new ghidra.program.model.lang.LanguageCompilerSpecPair(languageId, "default"),
+                true));
         return loadSpecs;
     }
 
@@ -88,8 +87,7 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
         SwfFile swf;
         try {
             swf = SwfFile.parse(raw);
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             log.appendMsg("SWF parse failed: " + e.getMessage());
             throw e;
         }
@@ -101,18 +99,17 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
         Memory memory = program.getMemory();
         try {
             MemoryBlock block = memory.createInitializedBlock("swf", base,
-                new java.io.ByteArrayInputStream(image), image.length, monitor, false);
+                    new java.io.ByteArrayInputStream(image), image.length, monitor, false);
             block.setRead(true);
             block.setWrite(false);
             block.setExecute(true);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.appendMsg("Failed to create SWF memory block: " + e.getMessage());
             throw new IOException(e);
         }
 
         program.getOptions(Program.PROGRAM_INFO).setString("SWF Compression",
-            swf.getCompression().name());
+                swf.getCompression().name());
         program.getOptions(Program.PROGRAM_INFO).setInt("SWF Version", swf.getVersion());
 
         SwfDataTypes types = new SwfDataTypes();
@@ -123,10 +120,11 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
     private void markupHeader(FlatProgramAPI api, Address base, SwfFile swf, MessageLog log) {
         try {
             api.createLabel(base, "SWF_Header", true);
-            api.setPlateComment(base, String.format(
-                "SWF %s v%d  %s  %.2f fps  %d frames  (uncompressed image %d bytes)",
-                swf.getCompression(), swf.getVersion(), swf.getFrameSize(), swf.getFrameRate(),
-                swf.getFrameCount(), swf.getImage().length));
+            api.setPlateComment(base,
+                    String.format(
+                            "SWF %s v%d  %s  %.2f fps  %d frames  (uncompressed image %d bytes)",
+                            swf.getCompression(), swf.getVersion(), swf.getFrameSize(),
+                            swf.getFrameRate(), swf.getFrameCount(), swf.getImage().length));
 
             // Signature(3) + version(1) + fileLength(4) header structure.
             DataType sig = new ArrayDataType(CharDataType.dataType, 3, 1);
@@ -144,7 +142,7 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             if (rectEnd > 8) {
                 Address rectAt = api.toAddr(8);
                 api.createData(rectAt,
-                    new ArrayDataType(ByteDataType.dataType, (int) (rectEnd - 8), 1));
+                        new ArrayDataType(ByteDataType.dataType, (int) (rectEnd - 8), 1));
                 api.createLabel(rectAt, "FrameSize", true);
                 api.setEOLComment(rectAt, "RECT: movie bounds in twips (1/20 px)");
             }
@@ -155,24 +153,21 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             Address countAt = api.toAddr(rectEnd + 2);
             api.createData(countAt, UnsignedShortDataType.dataType);
             api.createLabel(countAt, "FrameCount", true);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.appendMsg("Header markup issue: " + e.getMessage());
         }
     }
 
     /** Tag codes whose payload the analyzers disassemble; their bytes are left undefined here. */
-    private static final java.util.Set<Integer> CODE_TAGS = java.util.Set.of(
-        SwfTagTypes.DO_ACTION, SwfTagTypes.DO_INIT_ACTION, SwfTagTypes.DO_ABC,
-        SwfTagTypes.DO_ABC2);
+    private static final java.util.Set<Integer> CODE_TAGS = java.util.Set.of(SwfTagTypes.DO_ACTION,
+            SwfTagTypes.DO_INIT_ACTION, SwfTagTypes.DO_ABC, SwfTagTypes.DO_ABC2);
 
     /**
-     * Lays down data across the whole image so nothing is left undefined. Every
-     * tag's RECORDHEADER is typed, its label reflects the exported asset name (or
-     * a {@code TagName_addr} fallback), any understood Flash-specific header is
-     * applied, and the remaining payload of a data tag is filled as a byte array.
-     * Code tags (DoAction/DoABC) and sprite bodies are left for the analyzers and
-     * their own nested tags respectively.
+     * Lays down data across the whole image so nothing is left undefined. Every tag's RECORDHEADER
+     * is typed, its label reflects the exported asset name (or a {@code TagName_addr} fallback),
+     * any understood Flash-specific header is applied, and the remaining payload of a data tag is
+     * filled as a byte array. Code tags (DoAction/DoABC) and sprite bodies are left for the
+     * analyzers and their own nested tags respectively.
      */
     private void markupTags(FlatProgramAPI api, SwfFile swf, byte[] image, SwfDataTypes types,
             MessageLog log) {
@@ -185,20 +180,20 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             long end = tag.getEndOffset();
             // Remember the streaming-sound compression so SoundStreamBlock payloads decode.
             if ((code == SwfTagTypes.SOUND_STREAM_HEAD || code == SwfTagTypes.SOUND_STREAM_HEAD2)
-                && data + 2 <= end) {
+                    && data + 2 <= end) {
                 streamSoundFormat = (readU16(image, data) >> 12) & 0x0f;
             }
             Address addr = api.toAddr(tag.getHeaderOffset());
             try {
                 api.createLabel(addr, labelFor(tag, names, image), true);
-                api.setPlateComment(addr, tag.getName() + " (code " + code + "), payload "
-                    + tag.getDataLength() + " bytes @ 0x" + Long.toHexString(data)
-                    + commentSuffix(tag, names, image));
+                api.setPlateComment(addr,
+                        tag.getName() + " (code " + code + "), payload " + tag.getDataLength()
+                                + " bytes @ 0x" + Long.toHexString(data)
+                                + commentSuffix(tag, names, image));
                 tryCreateData(api, addr, types.tagHeader(tag.getHeaderLength() == 6));
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 log.appendMsg("Tag markup issue at 0x" + Long.toHexString(tag.getHeaderOffset())
-                    + ": " + e.getMessage());
+                        + ": " + e.getMessage());
             }
             long fillStart = data;
             List<SwfField> fields = SwfStructure.parse(image, tag, streamSoundFormat);
@@ -207,8 +202,7 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
                     applyField(api, types, field);
                     fillStart = Math.max(fillStart, field.offset + field.length);
                 }
-            }
-            else {
+            } else {
                 DataType header = types.headerFor(code);
                 if (header != null && tryCreateData(api, api.toAddr(data), header)) {
                     fillStart = data + header.getLength();
@@ -220,13 +214,13 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             idx++;
         }
         long abcTags = swf.findTags(SwfTagTypes.DO_ABC).size()
-            + swf.findTags(SwfTagTypes.DO_ABC2).size();
+                + swf.findTags(SwfTagTypes.DO_ABC2).size();
         ghidra.util.Msg.info(this, "SWF: " + idx + " tags, " + abcTags + " ABC block(s).");
     }
 
     private String labelFor(SwfTag tag, Map<Integer, String> names, byte[] image) {
         if (CHARACTER_TAGS.contains(tag.getCode())
-            && tag.getDataOffset() + 2 <= tag.getEndOffset()) {
+                && tag.getDataOffset() + 2 <= tag.getEndOffset()) {
             String exported = names.get(readU16(image, tag.getDataOffset()));
             if (exported != null) {
                 return sanitize(exported);
@@ -237,12 +231,13 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
 
     private String commentSuffix(SwfTag tag, Map<Integer, String> names, byte[] image) {
         if (!CHARACTER_TAGS.contains(tag.getCode())
-            || tag.getDataOffset() + 2 > tag.getEndOffset()) {
+                || tag.getDataOffset() + 2 > tag.getEndOffset()) {
             return "";
         }
         int charId = readU16(image, tag.getDataOffset());
         String exported = names.get(charId);
-        return exported != null ? "\ncharacter #" + charId + " exported as \"" + exported + "\""
+        return exported != null
+                ? "\ncharacter #" + charId + " exported as \"" + exported + "\""
                 : "\ncharacter #" + charId;
     }
 
@@ -250,8 +245,7 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
         try {
             api.createData(at, type);
             return true;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             return false;
         }
     }
@@ -294,8 +288,7 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             String comment = field.note != null ? field.name + " — " + field.note : field.name;
             try {
                 api.setEOLComment(at, comment);
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 // Comment is best-effort.
             }
         }
@@ -307,30 +300,29 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
         }
         try {
             api.createData(api.toAddr(start),
-                new ArrayDataType(ByteDataType.dataType, (int) (end - start), 1));
-        }
-        catch (Exception e) {
+                    new ArrayDataType(ByteDataType.dataType, (int) (end - start), 1));
+        } catch (Exception e) {
             // Region is partly defined already; leave the remainder as-is.
         }
     }
 
     /** Tag codes that introduce a new character whose id is the leading UI16 of the payload. */
     private static final java.util.Set<Integer> CHARACTER_TAGS = java.util.Set.of(
-        SwfTagTypes.DEFINE_SHAPE, SwfTagTypes.DEFINE_SHAPE2, SwfTagTypes.DEFINE_SHAPE3,
-        SwfTagTypes.DEFINE_SHAPE4, SwfTagTypes.DEFINE_BITS, SwfTagTypes.DEFINE_BITS_JPEG2,
-        SwfTagTypes.DEFINE_BITS_JPEG3, SwfTagTypes.DEFINE_BITS_JPEG4,
-        SwfTagTypes.DEFINE_BITS_LOSSLESS, SwfTagTypes.DEFINE_BITS_LOSSLESS2,
-        SwfTagTypes.DEFINE_BUTTON, SwfTagTypes.DEFINE_BUTTON2, SwfTagTypes.DEFINE_FONT,
-        SwfTagTypes.DEFINE_FONT2, SwfTagTypes.DEFINE_FONT3, SwfTagTypes.DEFINE_FONT4,
-        SwfTagTypes.DEFINE_TEXT, SwfTagTypes.DEFINE_TEXT2, SwfTagTypes.DEFINE_EDIT_TEXT,
-        SwfTagTypes.DEFINE_SOUND, SwfTagTypes.DEFINE_SPRITE, SwfTagTypes.DEFINE_VIDEO_STREAM,
-        SwfTagTypes.DEFINE_BINARY_DATA, SwfTagTypes.DEFINE_MORPH_SHAPE,
-        SwfTagTypes.DEFINE_MORPH_SHAPE2);
+            SwfTagTypes.DEFINE_SHAPE, SwfTagTypes.DEFINE_SHAPE2, SwfTagTypes.DEFINE_SHAPE3,
+            SwfTagTypes.DEFINE_SHAPE4, SwfTagTypes.DEFINE_BITS, SwfTagTypes.DEFINE_BITS_JPEG2,
+            SwfTagTypes.DEFINE_BITS_JPEG3, SwfTagTypes.DEFINE_BITS_JPEG4,
+            SwfTagTypes.DEFINE_BITS_LOSSLESS, SwfTagTypes.DEFINE_BITS_LOSSLESS2,
+            SwfTagTypes.DEFINE_BUTTON, SwfTagTypes.DEFINE_BUTTON2, SwfTagTypes.DEFINE_FONT,
+            SwfTagTypes.DEFINE_FONT2, SwfTagTypes.DEFINE_FONT3, SwfTagTypes.DEFINE_FONT4,
+            SwfTagTypes.DEFINE_TEXT, SwfTagTypes.DEFINE_TEXT2, SwfTagTypes.DEFINE_EDIT_TEXT,
+            SwfTagTypes.DEFINE_SOUND, SwfTagTypes.DEFINE_SPRITE, SwfTagTypes.DEFINE_VIDEO_STREAM,
+            SwfTagTypes.DEFINE_BINARY_DATA, SwfTagTypes.DEFINE_MORPH_SHAPE,
+            SwfTagTypes.DEFINE_MORPH_SHAPE2);
 
     /**
-     * Builds a character-id to export-name map from ExportAssets, SymbolClass, and
-     * DefineFontName tags. All three share a {@code UI16 id + null-terminated name}
-     * layout (SymbolClass and ExportAssets are count-prefixed lists).
+     * Builds a character-id to export-name map from ExportAssets, SymbolClass, and DefineFontName
+     * tags. All three share a {@code UI16 id + null-terminated name} layout (SymbolClass and
+     * ExportAssets are count-prefixed lists).
      */
     private Map<Integer, String> collectAssetNames(SwfFile swf, byte[] image) {
         Map<Integer, String> names = new java.util.HashMap<>();
@@ -351,8 +343,7 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
                     pos += name.length() + 1;
                     names.putIfAbsent(id, name);
                 }
-            }
-            else if (code == SwfTagTypes.DEFINE_FONT_NAME && pos + 2 <= end) {
+            } else if (code == SwfTagTypes.DEFINE_FONT_NAME && pos + 2 <= end) {
                 int id = readU16(image, pos);
                 String name = readCString(image, pos + 2, end);
                 if (!name.isEmpty()) {
@@ -383,8 +374,7 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             char c = name.charAt(i);
             if (Character.isLetterOrDigit(c) || c == '_' || c == ':' || c == '.') {
                 sb.append(c);
-            }
-            else {
+            } else {
                 sb.append('_');
             }
         }
@@ -396,6 +386,6 @@ public class SwfLoader extends AbstractProgramWrapperLoader {
             ghidra.framework.model.DomainObject domainObject, boolean isLoadIntoProgram,
             boolean mirrorFsLayout) {
         return super.getDefaultOptions(provider, loadSpec, domainObject, isLoadIntoProgram,
-            mirrorFsLayout);
+                mirrorFsLayout);
     }
 }

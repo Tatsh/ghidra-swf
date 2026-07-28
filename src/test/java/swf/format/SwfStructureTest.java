@@ -24,7 +24,7 @@ public class SwfStructureTest {
     @Test
     public void walksDefineEditText() {
         // characterId=1, RECT(nbits=0), flags(HasText only), variableName "v", initialText "hi".
-        byte[] p = { 0x01, 0x00, 0x00, (byte) 0x80, 0x00, 'v', 0x00, 'h', 'i', 0x00 };
+        byte[] p = {0x01, 0x00, 0x00, (byte) 0x80, 0x00, 'v', 0x00, 'h', 'i', 0x00};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_EDIT_TEXT, p));
         assertEquals(5, f.size());
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "characterId");
@@ -37,7 +37,7 @@ public class SwfStructureTest {
     @Test
     public void walksDefineText() {
         // id, RECT(nbits=0), MATRIX(identity), glyphBits=4, advanceBits=4, one glyph record, end.
-        byte[] p = { 0x01, 0x00, 0x00, 0x00, 0x04, 0x04, (byte) 0x80, 0x01, 0x00, 0x00 };
+        byte[] p = {0x01, 0x00, 0x00, 0x00, 0x04, 0x04, (byte) 0x80, 0x01, 0x00, 0x00};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_TEXT, p));
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "characterId");
         assertField(f.get(1), 2, 1, SwfField.Kind.BYTES, "textBounds");
@@ -52,7 +52,7 @@ public class SwfStructureTest {
 
     @Test
     public void walksFrameLabelWithAnchor() {
-        byte[] p = { 's', 'c', 0x00, 0x01 };
+        byte[] p = {'s', 'c', 0x00, 0x01};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.FRAME_LABEL, p));
         assertEquals(2, f.size());
         assertField(f.get(0), 0, 3, SwfField.Kind.STRINGZ, "name");
@@ -62,7 +62,7 @@ public class SwfStructureTest {
     @Test
     public void walksPlaceObject2WithCharacterAndMatrix() {
         // flags = Move | HasCharacter | HasMatrix = 0x07, depth=2, charId=3, identity matrix.
-        byte[] p = { 0x07, 0x02, 0x00, 0x03, 0x00, 0x00 };
+        byte[] p = {0x07, 0x02, 0x00, 0x03, 0x00, 0x00};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.PLACE_OBJECT2, p));
         assertField(f.get(0), 0, 1, SwfField.Kind.BYTES, "flags");
         assertField(f.get(1), 1, 2, SwfField.Kind.U16, "depth");
@@ -73,8 +73,8 @@ public class SwfStructureTest {
     @Test
     public void walksDefineShape3FillStyles() {
         // shapeId, RECT(nbits=0), 1 solid RGBA fill, 0 line styles, fill/line bits, end record.
-        byte[] p = { 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, (byte) 0xFF, 0x00, (byte) 0xFF, 0x00,
-            0x00, 0x00 };
+        byte[] p = {0x01, 0x00, 0x00, 0x01, 0x00, 0x00, (byte) 0xFF, 0x00, (byte) 0xFF, 0x00, 0x00,
+                0x00};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_SHAPE3, p));
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "shapeId");
         assertField(f.get(1), 2, 1, SwfField.Kind.BYTES, "shapeBounds");
@@ -86,7 +86,7 @@ public class SwfStructureTest {
 
     @Test
     public void walksDefineButtonSound() {
-        byte[] p = { 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+        byte[] p = {0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_BUTTON_SOUND, p));
         assertEquals(5, f.size());
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "buttonId");
@@ -96,7 +96,7 @@ public class SwfStructureTest {
 
     @Test
     public void walksExportAssetsList() {
-        byte[] p = { 0x01, 0x00, 0x02, 0x00, 'a', 0x00 };
+        byte[] p = {0x01, 0x00, 0x02, 0x00, 'a', 0x00};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.EXPORT_ASSETS, p));
         assertEquals(3, f.size());
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "count");
@@ -106,7 +106,7 @@ public class SwfStructureTest {
 
     @Test
     public void walksStartSound() {
-        byte[] p = { 0x03, 0x00, 0x00 };
+        byte[] p = {0x03, 0x00, 0x00};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.START_SOUND, p));
         assertEquals(2, f.size());
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "soundId");
@@ -117,8 +117,7 @@ public class SwfStructureTest {
     public void walksDefineSoundDecodingFormat() {
         // flags = MP3 (format 2), 44.1 kHz (3), 16-bit (1), stereo (1) = 0x2F; then MP3SOUNDDATA
         // = SeekSamples (2 bytes) + two frame bytes.
-        byte[] p = { 0x01, 0x00, 0x2F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, (byte) 0xFF,
-            (byte) 0xFB };
+        byte[] p = {0x01, 0x00, 0x2F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, (byte) 0xFF, (byte) 0xFB};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_SOUND, p));
         assertEquals(5, f.size());
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "soundId");
@@ -134,7 +133,7 @@ public class SwfStructureTest {
     @Test
     public void walksDefineBitsLossless() {
         // characterId, format=5 (24-bit), width=16, height=32, one byte of bitmap data.
-        byte[] p = { 0x01, 0x00, 0x05, 0x10, 0x00, 0x20, 0x00, (byte) 0xFF };
+        byte[] p = {0x01, 0x00, 0x05, 0x10, 0x00, 0x20, 0x00, (byte) 0xFF};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_BITS_LOSSLESS, p));
         assertEquals(5, f.size());
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "characterId");
@@ -148,8 +147,7 @@ public class SwfStructureTest {
     public void walksDefineFont2GlyphsAndCodes() {
         // fontId, flags=0, lang=0, nameLen=0, numGlyphs=1, offset[0]=4, codeOffset=5,
         // one 1-byte glyph, code table entry 'A'.
-        byte[] p = { 0x01, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x04, 0x00, 0x05, 0x00, 0x00,
-            0x41 };
+        byte[] p = {0x01, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x04, 0x00, 0x05, 0x00, 0x00, 0x41};
         List<SwfField> f = SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_FONT2, p));
         assertEquals(8, f.size());
         assertField(f.get(0), 0, 2, SwfField.Kind.U16, "fontId");
@@ -162,13 +160,13 @@ public class SwfStructureTest {
 
     @Test
     public void truncatedPayloadYieldsNoFields() {
-        byte[] p = { 0x01 }; // DefineShape needs a UI16 id; one byte cannot decode.
+        byte[] p = {0x01}; // DefineShape needs a UI16 id; one byte cannot decode.
         assertTrue(SwfStructure.parse(p, tag(SwfTagTypes.DEFINE_SHAPE, p)).isEmpty());
     }
 
     @Test
     public void unmodelledTagYieldsNoFields() {
-        byte[] p = { 0x01, 0x02, 0x03 };
+        byte[] p = {0x01, 0x02, 0x03};
         assertTrue(SwfStructure.parse(p, tag(SwfTagTypes.METADATA, p)).isEmpty());
     }
 }

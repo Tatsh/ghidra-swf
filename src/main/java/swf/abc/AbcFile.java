@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A parsed ABC (ActionScript Byte Code) block, as carried by a DoABC or
- * DoABC2 SWF tag. One SWF may contain several of these.
+ * A parsed ABC (ActionScript Byte Code) block, as carried by a DoABC or DoABC2 SWF tag. One SWF may
+ * contain several of these.
  */
 public final class AbcFile {
 
@@ -47,9 +47,8 @@ public final class AbcFile {
     }
 
     /**
-     * Parses an ABC block located at [start, end) in the SWF image.
-     * {@code start} must point at the minor_version field (i.e. past the
-     * DoABC2 flags/name header if present).
+     * Parses an ABC block located at [start, end) in the SWF image. {@code start} must point at the
+     * minor_version field (i.e. past the DoABC2 flags/name header if present).
      */
     public static AbcFile parse(byte[] image, long start, long end, String tagName)
             throws IOException {
@@ -99,8 +98,8 @@ public final class AbcFile {
             bodies[i] = AbcMethodBody.parse(r);
         }
 
-        return new AbcFile(start, minor, major, pool, methods, instances, classes, scripts,
-            bodies, tagName);
+        return new AbcFile(start, minor, major, pool, methods, instances, classes, scripts, bodies,
+                tagName);
     }
 
     private void buildMethodNames() {
@@ -140,11 +139,11 @@ public final class AbcFile {
         String prefix = "";
         if (trait.kind == AbcTrait.KIND_GETTER) {
             prefix = "get_";
-        }
-        else if (trait.kind == AbcTrait.KIND_SETTER) {
+        } else if (trait.kind == AbcTrait.KIND_SETTER) {
             prefix = "set_";
         }
-        String name = nameIsFull ? namespacePart(trait.nameIndex) + prefix + local
+        String name = nameIsFull
+                ? namespacePart(trait.nameIndex) + prefix + local
                 : ownerName + "::" + prefix + local;
         putName(trait.typeOrIndex, name);
     }
@@ -165,8 +164,8 @@ public final class AbcFile {
     }
 
     /**
-     * Best available name for a method: trait/class derived, falling back to
-     * the debug name in method_info, then a positional name.
+     * Best available name for a method: trait/class derived, falling back to the debug name in
+     * method_info, then a positional name.
      */
     public String getMethodName(int methodIndex) {
         String name = methodNames.get(methodIndex);

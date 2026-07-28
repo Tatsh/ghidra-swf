@@ -3,9 +3,8 @@ package swf.abc;
 import java.io.IOException;
 
 /**
- * The ABC constant pool: integers, uints, doubles, strings, namespaces,
- * namespace sets and multinames. Index 0 of every array is the implicit
- * "any"/empty entry per the AVM2 specification.
+ * The ABC constant pool: integers, uints, doubles, strings, namespaces, namespace sets and
+ * multinames. Index 0 of every array is the implicit "any"/empty entry per the AVM2 specification.
  */
 public final class AbcConstantPool {
 
@@ -201,8 +200,8 @@ public final class AbcConstantPool {
     }
 
     /**
-     * Human-readable form of a multiname, e.g. {@code flash.display.Sprite}
-     * or {@code Vector.<int>}.
+     * Human-readable form of a multiname, e.g. {@code flash.display.Sprite} or
+     * {@code Vector.<int>}.
      */
     public String multinameToString(int index) {
         if (index <= 0 || index >= multinames.length) {

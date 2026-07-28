@@ -24,21 +24,19 @@ import swf.format.SwfTag;
 import swf.format.SwfTagTypes;
 
 /**
- * Locates AVM2 method bodies in every DoABC/DoABC2 tag, creates a function at
- * each body's code entry with its fully-qualified ActionScript name, records
- * the signature and stack/local frame sizes as comments, then disassembles.
+ * Locates AVM2 method bodies in every DoABC/DoABC2 tag, creates a function at each body's code
+ * entry with its fully-qualified ActionScript name, records the signature and stack/local frame
+ * sizes as comments, then disassembles.
  *
- * The analyzer is the authority on operand values: SLEIGH decodes only the
- * low bits of LEB128 operands, so this pass would (in a later revision) also
- * annotate each constant-pool reference. For now it establishes correct
- * functions and names, which is what drives Ghidra's navigation and the
- * decompiler.
+ * The analyzer is the authority on operand values: SLEIGH decodes only the low bits of LEB128
+ * operands, so this pass would (in a later revision) also annotate each constant-pool reference.
+ * For now it establishes correct functions and names, which is what drives Ghidra's navigation and
+ * the decompiler.
  */
 public class Avm2Analyzer extends AbstractAnalyzer {
 
     private static final String NAME = "SWF ActionScript (AVM2) functions";
-    private static final String DESCRIPTION =
-        "Parses ABC blocks in a SWF, creates functions with qualified ActionScript "
+    private static final String DESCRIPTION = "Parses ABC blocks in a SWF, creates functions with qualified ActionScript "
             + "names at each method body, and disassembles the byte code.";
 
     public Avm2Analyzer() {
@@ -69,8 +67,7 @@ public class Avm2Analyzer extends AbstractAnalyzer {
         SwfFile swf;
         try {
             swf = SwfFile.parse(image);
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             log.appendMsg("AVM2: SWF re-parse failed: " + e.getMessage());
             return false;
         }
@@ -85,11 +82,11 @@ public class Avm2Analyzer extends AbstractAnalyzer {
                 continue;
             }
             functions += processAbcTag(program, image, tag, documentClass, entry, nsCache, monitor,
-                log);
+                    log);
         }
         applyEntryPoint(program, entry, log);
-        ghidra.util.Msg.info(this, "AVM2: created " + functions
-            + " function(s) from ABC method bodies.");
+        ghidra.util.Msg.info(this,
+                "AVM2: created " + functions + " function(s) from ABC method bodies.");
         return true;
     }
 
@@ -109,10 +106,9 @@ public class Avm2Analyzer extends AbstractAnalyzer {
         AbcFile abc;
         try {
             abc = AbcFile.parse(image, start, tag.getEndOffset(), tag.getName());
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             log.appendMsg("AVM2: ABC parse failed at 0x" + Long.toHexString(start) + ": "
-                + e.getMessage());
+                    + e.getMessage());
             return 0;
         }
 
@@ -125,7 +121,7 @@ public class Avm2Analyzer extends AbstractAnalyzer {
         for (AbcMethodBody body : abc.bodies) {
             monitor.checkCancelled();
             Address entry = program.getAddressFactory().getDefaultAddressSpace()
-                .getAddress(body.codeOffset);
+                    .getAddress(body.codeOffset);
 
             String raw = abc.getMethodName(body.methodIndex);
             String classFqn = methodClass.get(body.methodIndex);
@@ -135,39 +131,36 @@ public class Avm2Analyzer extends AbstractAnalyzer {
                 namespace = resolveClassNamespace(program, classFqn, nsCache, log);
                 String prefix = classFqn + "::";
                 name = sanitize(raw.startsWith(prefix) ? raw.substring(prefix.length()) : raw);
-            }
-            else {
+            } else {
                 name = sanitize(raw);
             }
             try {
                 Function existing = listing.getFunctionAt(entry);
                 if (existing == null) {
                     var range = new ghidra.program.model.address.AddressSet(entry,
-                        entry.add(Math.max(0, body.codeLength - 1)));
+                            entry.add(Math.max(0, body.codeLength - 1)));
                     if (namespace != null) {
                         program.getFunctionManager().createFunction(name, namespace, entry, range,
-                            SourceType.IMPORTED);
-                    }
-                    else {
+                                SourceType.IMPORTED);
+                    } else {
                         program.getFunctionManager().createFunction(name, entry, range,
-                            SourceType.IMPORTED);
+                                SourceType.IMPORTED);
                     }
                 }
                 String as = decompiler.decompileMethod(body.methodIndex, image);
                 listing.setComment(entry, ghidra.program.model.listing.CommentType.PLATE,
-                    String.format("max_stack=%d local_count=%d code_len=%d%n%n%s",
-                        body.maxStack, body.localCount, body.codeLength, as));
+                        String.format("max_stack=%d local_count=%d code_len=%d%n%n%s",
+                                body.maxStack, body.localCount, body.codeLength, as));
                 count++;
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 log.appendMsg("AVM2: function creation failed at 0x"
-                    + Long.toHexString(body.codeOffset) + ": " + e.getMessage());
+                        + Long.toHexString(body.codeOffset) + ": " + e.getMessage());
             }
 
             // Disassemble the body byte range.
             Address end = entry.add(Math.max(0, body.codeLength - 1));
             DisassembleCommand cmd = new DisassembleCommand(entry,
-                new ghidra.program.model.address.AddressSet(entry, end), true);
+                    new ghidra.program.model.address.AddressSet(entry, end), true);
             cmd.applyTo(program, monitor);
 
             annotateOperands(program, abc, body, image, monitor);
@@ -178,10 +171,10 @@ public class Avm2Analyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Defines every byte left undefined in a range as a byte array. Method bodies
-     * are already disassembled to instructions, so this covers the ABC header,
-     * constant pool, and info tables that the analyzer does not treat as code —
-     * leaving nothing shown as {@code ??} in the listing.
+     * Defines every byte left undefined in a range as a byte array. Method bodies are already
+     * disassembled to instructions, so this covers the ABC header, constant pool, and info tables
+     * that the analyzer does not treat as code — leaving nothing shown as {@code ??} in the
+     * listing.
      */
     private void fillUndefined(Program program, long start, long end, TaskMonitor monitor) {
         if (end <= start) {
@@ -191,24 +184,23 @@ public class Avm2Analyzer extends AbstractAnalyzer {
         Listing listing = program.getListing();
         try {
             var set = new ghidra.program.model.address.AddressSet(space.getAddress(start),
-                space.getAddress(end - 1));
+                    space.getAddress(end - 1));
             for (var range : listing.getUndefinedRanges(set, true, monitor)) {
                 listing.createData(range.getMinAddress(),
-                    new ghidra.program.model.data.ArrayDataType(
-                        ghidra.program.model.data.ByteDataType.dataType, (int) range.getLength(),
-                        1));
+                        new ghidra.program.model.data.ArrayDataType(
+                                ghidra.program.model.data.ByteDataType.dataType,
+                                (int) range.getLength(), 1));
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // Best-effort: any bytes that cannot be defined stay undefined.
         }
     }
 
     /**
-     * Registers each imported ActionScript class as a Ghidra external location so
-     * it appears under the Imports node of the Symbol Tree. The class's package
-     * becomes the library name and its simple name the label, e.g. the import
-     * {@code flash.events.Event} lists as {@code Event} under {@code flash.events}.
+     * Registers each imported ActionScript class as a Ghidra external location so it appears under
+     * the Imports node of the Symbol Tree. The class's package becomes the library name and its
+     * simple name the label, e.g. the import {@code flash.events.Event} lists as {@code Event}
+     * under {@code flash.events}.
      */
     private void registerImports(Program program, java.util.Set<String> imports, MessageLog log) {
         var external = program.getExternalManager();
@@ -221,28 +213,26 @@ public class Avm2Analyzer extends AbstractAnalyzer {
             String simple = fqn.substring(dot + 1);
             try {
                 external.addExtLocation(library, simple, null, SourceType.IMPORTED);
-            }
-            catch (ghidra.util.exception.DuplicateNameException e) {
+            } catch (ghidra.util.exception.DuplicateNameException e) {
                 // Already registered from another ABC block or class; ignore.
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 log.appendMsg("AVM2: import markup issue for " + fqn + ": " + e.getMessage());
             }
         }
     }
 
     /**
-     * Adds EOL comments resolving each instruction's constant-pool operand to
-     * its true value/name (SLEIGH shows only the low bits of LEB128 operands),
-     * and wires lookupswitch case targets as references so they disassemble.
+     * Adds EOL comments resolving each instruction's constant-pool operand to its true value/name
+     * (SLEIGH shows only the low bits of LEB128 operands), and wires lookupswitch case targets as
+     * references so they disassemble.
      */
     private void annotateOperands(Program program, AbcFile abc, AbcMethodBody body, byte[] image,
             TaskMonitor monitor) {
         Listing listing = program.getListing();
         var space = program.getAddressFactory().getDefaultAddressSpace();
         try {
-            for (swf.abc.Avm2Instruction in : swf.abc.Avm2Instruction.decode(image,
-                body.codeOffset, body.codeLength)) {
+            for (swf.abc.Avm2Instruction in : swf.abc.Avm2Instruction.decode(image, body.codeOffset,
+                    body.codeLength)) {
                 Address at = space.getAddress(body.codeOffset + in.codePos);
                 String note = resolveOperand(abc, in);
                 if (note != null) {
@@ -254,16 +244,15 @@ public class Avm2Analyzer extends AbstractAnalyzer {
                         Address tgt = space.getAddress(body.codeOffset + t);
                         sb.append(' ').append(tgt);
                         program.getReferenceManager().addMemoryReference(at, tgt,
-                            ghidra.program.model.symbol.RefType.COMPUTED_JUMP, SourceType.ANALYSIS,
-                            0);
+                                ghidra.program.model.symbol.RefType.COMPUTED_JUMP,
+                                SourceType.ANALYSIS, 0);
                         new DisassembleCommand(tgt, null, true).applyTo(program, monitor);
                     }
                     listing.setComment(at, ghidra.program.model.listing.CommentType.EOL,
-                        sb.toString());
+                            sb.toString());
                 }
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // non-fatal: comments are best-effort
         }
     }
@@ -272,33 +261,56 @@ public class Avm2Analyzer extends AbstractAnalyzer {
         int[] o = in.operands;
         swf.abc.AbcConstantPool p = abc.pool;
         switch (in.opcode) {
-            case 0x2c: return "\"" + p.getString(o[0]) + "\"";
-            case 0x2d: return o[0] > 0 && o[0] < p.ints.length ? Integer.toString(p.ints[o[0]])
-                    : null;
-            case 0x2e: return o[0] > 0 && o[0] < p.uints.length ? Long.toString(p.uints[o[0]])
-                    : null;
-            case 0x2f: return o[0] > 0 && o[0] < p.doubles.length ? Double.toString(p.doubles[o[0]])
-                    : null;
-            case 0x31: return p.getNamespaceName(o[0]);
-            case 0x04: case 0x05: case 0x59: case 0x5d: case 0x5e: case 0x5f: case 0x60:
-            case 0x61: case 0x66: case 0x68: case 0x6a: case 0x80: case 0x86: case 0xb2:
+            case 0x2c:
+                return "\"" + p.getString(o[0]) + "\"";
+            case 0x2d:
+                return o[0] > 0 && o[0] < p.ints.length ? Integer.toString(p.ints[o[0]]) : null;
+            case 0x2e:
+                return o[0] > 0 && o[0] < p.uints.length ? Long.toString(p.uints[o[0]]) : null;
+            case 0x2f:
+                return o[0] > 0 && o[0] < p.doubles.length
+                        ? Double.toString(p.doubles[o[0]])
+                        : null;
+            case 0x31:
+                return p.getNamespaceName(o[0]);
+            case 0x04:
+            case 0x05:
+            case 0x59:
+            case 0x5d:
+            case 0x5e:
+            case 0x5f:
+            case 0x60:
+            case 0x61:
+            case 0x66:
+            case 0x68:
+            case 0x6a:
+            case 0x80:
+            case 0x86:
+            case 0xb2:
                 return p.multinameToString(o[0]);
-            case 0x40: case 0x44: // newfunction / callstatic
+            case 0x40:
+            case 0x44: // newfunction / callstatic
                 return "method#" + o[0];
-            case 0x45: case 0x46: case 0x4a: case 0x4c: case 0x4e: case 0x4f:
+            case 0x45:
+            case 0x46:
+            case 0x4a:
+            case 0x4c:
+            case 0x4e:
+            case 0x4f:
                 return p.multinameToString(o[0]) + " (" + o[1] + " args)";
-            case 0x58: return o[0] < abc.instances.length
-                    ? p.multinameToString(abc.instances[o[0]].nameIndex) : "class#" + o[0];
+            case 0x58:
+                return o[0] < abc.instances.length
+                        ? p.multinameToString(abc.instances[o[0]].nameIndex)
+                        : "class#" + o[0];
             default:
                 return null;
         }
     }
 
     /**
-     * Holds the best entry-point address found so far. The document class
-     * constructor is definitive and, once found, is never overwritten; the
-     * last script initializer is a per-ABC fallback for movies with no
-     * SymbolClass mapping (the last ABC tag processed wins).
+     * Holds the best entry-point address found so far. The document class constructor is definitive
+     * and, once found, is never overwritten; the last script initializer is a per-ABC fallback for
+     * movies with no SymbolClass mapping (the last ABC tag processed wins).
      */
     private static final class EntryState {
         Address docEntry;
@@ -306,10 +318,9 @@ public class Avm2Analyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Records candidate entry points from one ABC block: the document class
-     * constructor (matched against the SymbolClass character-0 name) and, as a
-     * fallback, the last script initializer, which is the ABC's documented
-     * entry point.
+     * Records candidate entry points from one ABC block: the document class constructor (matched
+     * against the SymbolClass character-0 name) and, as a fallback, the last script initializer,
+     * which is the ABC's documented entry point.
      */
     private void recordEntryCandidates(Program program, AbcFile abc, String documentClass,
             EntryState entry) {
@@ -327,8 +338,8 @@ public class Avm2Analyzer extends AbstractAnalyzer {
             }
         }
         if (abc.scripts.length > 0) {
-            AbcMethodBody body = abc.getBodyForMethod(
-                abc.scripts[abc.scripts.length - 1].initMethodIndex);
+            AbcMethodBody body = abc
+                    .getBodyForMethod(abc.scripts[abc.scripts.length - 1].initMethodIndex);
             if (body != null) {
                 entry.scriptEntry = space.getAddress(body.codeOffset);
             }
@@ -336,9 +347,8 @@ public class Avm2Analyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Registers the resolved entry point as a Ghidra external entry point and
-     * labels it {@code entry}. Prefers the document class constructor over the
-     * script initializer.
+     * Registers the resolved entry point as a Ghidra external entry point and labels it
+     * {@code entry}. Prefers the document class constructor over the script initializer.
      */
     private void applyEntryPoint(Program program, EntryState entry, MessageLog log) {
         Address at = entry.docEntry != null ? entry.docEntry : entry.scriptEntry;
@@ -348,17 +358,16 @@ public class Avm2Analyzer extends AbstractAnalyzer {
         try {
             program.getSymbolTable().addExternalEntryPoint(at);
             program.getSymbolTable().createLabel(at, "entry", SourceType.IMPORTED);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.appendMsg("AVM2: entry-point markup issue: " + e.getMessage());
         }
     }
 
     /**
-     * Maps each method index to the fully-qualified name of the class that owns
-     * it — the instance/class initializers and every method, getter, setter, or
-     * function trait. Methods not owned by a class (script initializers and
-     * package-level functions) are left unmapped and stay in the global space.
+     * Maps each method index to the fully-qualified name of the class that owns it — the
+     * instance/class initializers and every method, getter, setter, or function trait. Methods not
+     * owned by a class (script initializers and package-level functions) are left unmapped and stay
+     * in the global space.
      */
     private Map<Integer, String> mapMethodsToClasses(AbcFile abc) {
         Map<Integer, String> owner = new HashMap<>();
@@ -392,10 +401,9 @@ public class Avm2Analyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Resolves (creating as needed) the Ghidra class namespace for a fully-
-     * qualified ActionScript class name, nesting package segments as plain
-     * namespaces and the final segment as a GhidraClass so the class appears
-     * under the Classes node with its methods beneath it.
+     * Resolves (creating as needed) the Ghidra class namespace for a fully- qualified ActionScript
+     * class name, nesting package segments as plain namespaces and the final segment as a
+     * GhidraClass so the class appears under the Classes node with its methods beneath it.
      */
     private Namespace resolveClassNamespace(Program program, String fqn,
             Map<String, Namespace> cache, MessageLog log) {
@@ -409,14 +417,14 @@ public class Avm2Analyzer extends AbstractAnalyzer {
         try {
             for (int i = 0; i < parts.length - 1; i++) {
                 namespace = symbolTable.getOrCreateNameSpace(namespace, sanitize(parts[i]),
-                    SourceType.IMPORTED);
+                        SourceType.IMPORTED);
             }
             String className = sanitize(parts[parts.length - 1]);
             Namespace existing = symbolTable.getNamespace(className, namespace);
-            namespace = existing != null ? existing
+            namespace = existing != null
+                    ? existing
                     : symbolTable.createClass(namespace, className, SourceType.IMPORTED);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.appendMsg("AVM2: class namespace issue for " + fqn + ": " + e.getMessage());
             return null;
         }
@@ -425,9 +433,9 @@ public class Avm2Analyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Reads the main class name (character id 0) from the first SymbolClass tag
-     * that declares one. Returns {@code null} when the movie has no such
-     * mapping, in which case the script initializer fallback is used instead.
+     * Reads the main class name (character id 0) from the first SymbolClass tag that declares one.
+     * Returns {@code null} when the movie has no such mapping, in which case the script initializer
+     * fallback is used instead.
      */
     private String readDocumentClassName(byte[] image, SwfFile swf) {
         for (SwfTag tag : swf.findTags(SwfTagTypes.SYMBOL_CLASS)) {
@@ -446,7 +454,7 @@ public class Avm2Analyzer extends AbstractAnalyzer {
                     pos++;
                 }
                 String name = new String(image, nameStart, (int) pos - nameStart,
-                    java.nio.charset.StandardCharsets.UTF_8);
+                        java.nio.charset.StandardCharsets.UTF_8);
                 pos++; // skip null terminator
                 if (charId == 0 && !name.isEmpty()) {
                     return normalizeClassName(name);
@@ -465,10 +473,9 @@ public class Avm2Analyzer extends AbstractAnalyzer {
             long size = program.getMemory().getBlock("swf").getSize();
             byte[] data = new byte[(int) size];
             program.getMemory().getBytes(
-                program.getAddressFactory().getDefaultAddressSpace().getAddress(0), data);
+                    program.getAddressFactory().getDefaultAddressSpace().getAddress(0), data);
             return data;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             return null;
         }
     }
@@ -479,8 +486,7 @@ public class Avm2Analyzer extends AbstractAnalyzer {
             char c = name.charAt(i);
             if (Character.isLetterOrDigit(c) || c == '_' || c == ':' || c == '.') {
                 sb.append(c);
-            }
-            else {
+            } else {
                 sb.append('_');
             }
         }

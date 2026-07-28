@@ -27,16 +27,15 @@ import swf.format.SwfTagTypes;
 /**
  * Disassembles AVM1 action byte code carried by DoAction / DoInitAction tags.
  *
- * AVM1 records with code &ge; 0x80 have a variable payload whose length is a
- * UI16 field. SLEIGH decodes only the record header, so this analyzer walks
- * the action list, lays out each variable payload as data, and repairs the
- * header's fall-through to the following action so control flow is intact.
+ * AVM1 records with code &ge; 0x80 have a variable payload whose length is a UI16 field. SLEIGH
+ * decodes only the record header, so this analyzer walks the action list, lays out each variable
+ * payload as data, and repairs the header's fall-through to the following action so control flow is
+ * intact.
  */
 public class Avm1Analyzer extends AbstractAnalyzer {
 
     private static final String NAME = "SWF ActionScript (AVM1) actions";
-    private static final String DESCRIPTION =
-        "Walks DoAction/DoInitAction tags in a SWF, disassembles AVM1 actions, and lays "
+    private static final String DESCRIPTION = "Walks DoAction/DoInitAction tags in a SWF, disassembles AVM1 actions, and lays "
             + "out variable-length action payloads.";
 
     public Avm1Analyzer() {
@@ -61,8 +60,7 @@ public class Avm1Analyzer extends AbstractAnalyzer {
         SwfFile swf;
         try {
             swf = SwfFile.parse(image);
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             log.appendMsg("AVM1: SWF re-parse failed: " + e.getMessage());
             return false;
         }
@@ -110,8 +108,7 @@ public class Avm1Analyzer extends AbstractAnalyzer {
             createScriptFunction(program, name, scriptEntry, scriptLast, log);
             String as = new swf.decompiler.Avm1Decompiler(image).decompile(start, end, 1);
             listing.setComment(scriptEntry, CommentType.PLATE, name + " {\n" + as + "}");
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.appendMsg("AVM1: script setup issue: " + e.getMessage());
         }
 
@@ -126,11 +123,10 @@ public class Avm1Analyzer extends AbstractAnalyzer {
                 Address payloadAt = addr(program, action.getPayloadOffset());
                 try {
                     listing.clearCodeUnits(payloadAt, addr(program, action.getEndOffset() - 1),
-                        false);
+                            false);
                     listing.createData(payloadAt,
-                        new ArrayDataType(ByteDataType.dataType, action.payloadLength, 1));
-                }
-                catch (Exception e) {
+                            new ArrayDataType(ByteDataType.dataType, action.payloadLength, 1));
+                } catch (Exception e) {
                     // Non-fatal; leave payload undefined.
                 }
                 // Repair fall-through to the next action past the payload.
@@ -143,10 +139,10 @@ public class Avm1Analyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Marks the movie's execution entry point. AVM1 has no header-declared entry
-     * offset; the player starts at the first DoAction on frame 1 of the main
-     * timeline, i.e. the first top-level DoAction tag. That address is registered
-     * as a Ghidra external entry point and labelled {@code entry}.
+     * Marks the movie's execution entry point. AVM1 has no header-declared entry offset; the player
+     * starts at the first DoAction on frame 1 of the main timeline, i.e. the first top-level
+     * DoAction tag. That address is registered as a Ghidra external entry point and labelled
+     * {@code entry}.
      */
     private void markEntryPoint(Program program, SwfFile swf, MessageLog log) {
         for (SwfTag tag : swf.getTags()) {
@@ -157,8 +153,7 @@ public class Avm1Analyzer extends AbstractAnalyzer {
             try {
                 program.getSymbolTable().addExternalEntryPoint(entry);
                 program.getSymbolTable().createLabel(entry, "entry", SourceType.IMPORTED);
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 log.appendMsg("AVM1: entry-point markup issue: " + e.getMessage());
             }
             return;
@@ -166,9 +161,8 @@ public class Avm1Analyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Defines any byte left undefined in an action script's range as a byte
-     * array, so payload gaps between disassembled actions are not shown as
-     * {@code ??} in the listing.
+     * Defines any byte left undefined in an action script's range as a byte array, so payload gaps
+     * between disassembled actions are not shown as {@code ??} in the listing.
      */
     private void fillUndefined(Program program, long start, long end, TaskMonitor monitor) {
         if (end <= start) {
@@ -179,31 +173,27 @@ public class Avm1Analyzer extends AbstractAnalyzer {
             AddressSet set = new AddressSet(addr(program, start), addr(program, end - 1));
             for (var range : listing.getUndefinedRanges(set, true, monitor)) {
                 listing.createData(range.getMinAddress(),
-                    new ArrayDataType(ByteDataType.dataType, (int) range.getLength(), 1));
+                        new ArrayDataType(ByteDataType.dataType, (int) range.getLength(), 1));
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // Best-effort: any bytes that cannot be defined stay undefined.
         }
     }
 
     /**
-     * Creates the script function, preferring the whole action range as its body
-     * but falling back to a single-address body when that range overlaps a
-     * function Ghidra already created (for example a nested DefineFunction).
+     * Creates the script function, preferring the whole action range as its body but falling back
+     * to a single-address body when that range overlaps a function Ghidra already created (for
+     * example a nested DefineFunction).
      */
     private void createScriptFunction(Program program, String name, Address entry, Address last,
             MessageLog log) {
         var functions = program.getFunctionManager();
         try {
-            functions.createFunction(name, entry, new AddressSet(entry, last),
-                SourceType.IMPORTED);
-        }
-        catch (Exception e) {
+            functions.createFunction(name, entry, new AddressSet(entry, last), SourceType.IMPORTED);
+        } catch (Exception e) {
             try {
                 functions.createFunction(name, entry, new AddressSet(entry), SourceType.IMPORTED);
-            }
-            catch (Exception e2) {
+            } catch (Exception e2) {
                 log.appendMsg("AVM1: could not create " + name + ": " + e2.getMessage());
             }
         }
@@ -219,8 +209,7 @@ public class Avm1Analyzer extends AbstractAnalyzer {
             byte[] data = new byte[(int) size];
             program.getMemory().getBytes(addr(program, 0), data);
             return data;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             return null;
         }
     }

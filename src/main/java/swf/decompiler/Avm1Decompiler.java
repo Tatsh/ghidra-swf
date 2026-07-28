@@ -9,10 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A self-contained AVM1 (ActionScript 1/2) decompiler. It walks a DoAction /
- * DoInitAction action list, simulates the operand stack to rebuild
- * expressions, decodes nested function bodies (ActionDefineFunction /
- * DefineFunction2), and structures control flow through the shared
+ * A self-contained AVM1 (ActionScript 1/2) decompiler. It walks a DoAction / DoInitAction action
+ * list, simulates the operand stack to rebuild expressions, decodes nested function bodies
+ * (ActionDefineFunction / DefineFunction2), and structures control flow through the shared
  * {@link Structured} pass. No external tools.
  */
 public final class Avm1Decompiler {
@@ -27,8 +26,8 @@ public final class Avm1Decompiler {
     private boolean withMarks = false;
 
     /**
-     * When enabled, statements are prefixed with an invisible source-address
-     * marker so the ActionScript panel can map cursor addresses to lines.
+     * When enabled, statements are prefixed with an invisible source-address marker so the
+     * ActionScript panel can map cursor addresses to lines.
      */
     public Avm1Decompiler withSourceMarks(boolean b) {
         this.withMarks = b;
@@ -57,7 +56,7 @@ public final class Avm1Decompiler {
 
     private long u32(int p) {
         return (img[p] & 0xffL) | ((img[p + 1] & 0xffL) << 8) | ((img[p + 2] & 0xffL) << 16)
-            | ((img[p + 3] & 0xffL) << 24);
+                | ((img[p + 3] & 0xffL) << 24);
     }
 
     private String cstr(int p) {
@@ -114,7 +113,7 @@ public final class Avm1Decompiler {
         private void add(int pos, String s) {
             int eq = s.indexOf(" = ");
             if (eq > 0 && s.endsWith(";")
-                && s.substring(0, eq).equals(s.substring(eq + 3, s.length() - 1))) {
+                    && s.substring(0, eq).equals(s.substring(eq + 3, s.length() - 1))) {
                 return; // drop redundant "x = x;"
             }
             stmtsAt.computeIfAbsent(pos, k -> new ArrayList<>()).add(As3Decompiler.mark(pos) + s);
@@ -137,15 +136,14 @@ public final class Avm1Decompiler {
                 }
                 int next = p + len;
                 int extraBodyLen = step(p, code, payload, next);
-                insns.add(new int[] { p, len + extraBodyLen });
+                insns.add(new int[]{p, len + extraBodyLen});
                 p = next + extraBodyLen;
             }
         }
 
         /**
-         * Simulates one action. Returns the number of extra trailing bytes the
-         * action owns beyond its own record (a function body), so the walker
-         * can skip them.
+         * Simulates one action. Returns the number of extra trailing bytes the action owns beyond
+         * its own record (a function body), so the walker can skip them.
          */
         private int step(int pos, int code, int pl, int next) {
             switch (code) {
@@ -165,7 +163,9 @@ public final class Avm1Decompiler {
                     cpool = pool;
                     return 0;
                 }
-                case 0x1c: stack.push(varRef(pop())); break; // GetVariable
+                case 0x1c:
+                    stack.push(varRef(pop()));
+                    break; // GetVariable
                 case 0x1d: { // SetVariable
                     String v = pop();
                     String n = unquote(pop());
@@ -191,7 +191,9 @@ public final class Avm1Decompiler {
                     add(pos, "var " + n + " = " + v + ";");
                     break;
                 }
-                case 0x41: add(pos, "var " + unquote(pop()) + ";"); break; // DefineLocal2
+                case 0x41:
+                    add(pos, "var " + unquote(pop()) + ";");
+                    break; // DefineLocal2
                 case 0x3d: { // CallFunction
                     String name = unquote(pop());
                     String[] args = popArgc();
@@ -218,8 +220,8 @@ public final class Avm1Decompiler {
                     String name = pop();
                     String obj = pop();
                     String[] args = popArgc();
-                    stack.push("new " + obj + "." + unquote(name) + "("
-                        + String.join(", ", args) + ")");
+                    stack.push("new " + obj + "." + unquote(name) + "(" + String.join(", ", args)
+                            + ")");
                     break;
                 }
                 case 0x17: { // Pop
@@ -229,40 +231,100 @@ public final class Avm1Decompiler {
                     }
                     break;
                 }
-                case 0x4c: stack.push(stack.isEmpty() ? "undefined" : stack.peek()); break;
+                case 0x4c:
+                    stack.push(stack.isEmpty() ? "undefined" : stack.peek());
+                    break;
                 case 0x3e:
                     add(pos, "return " + pop() + ";");
                     termAt.put(pos, Structured.RET);
                     break;
-                case 0x26: add(pos, "trace(" + pop() + ");"); break; // Trace
-                case 0x0a: bin("+"); break;
-                case 0x0b: bin("-"); break;
-                case 0x0c: bin("*"); break;
-                case 0x0d: bin("/"); break;
-                case 0x47: bin("+"); break; // Add2
-                case 0x3f: bin("%"); break; // Modulo
-                case 0x48: bin("<"); break; // Less2
-                case 0x49: bin("=="); break; // Equals2
-                case 0x0e: bin("=="); break; // Equals
-                case 0x0f: bin("<"); break; // Less
-                case 0x67: bin(">"); break; // Greater
-                case 0x10: bin("&&"); break; // And
-                case 0x11: bin("||"); break; // Or
-                case 0x12: stack.push("!(" + pop() + ")"); break; // Not
-                case 0x21: bin("+"); break; // StringAdd (concat)
-                case 0x60: bin("&"); break;
-                case 0x61: bin("|"); break;
-                case 0x62: bin("^"); break;
-                case 0x63: bin("<<"); break;
-                case 0x64: bin(">>"); break;
-                case 0x65: bin(">>>"); break;
-                case 0x66: bin("==="); break; // StrictEquals
-                case 0x50: stack.push("(" + pop() + " + 1)"); break; // Increment
-                case 0x51: stack.push("(" + pop() + " - 1)"); break; // Decrement
-                case 0x4a: stack.push("Number(" + pop() + ")"); break; // ToNumber
-                case 0x4b: stack.push("String(" + pop() + ")"); break; // ToString
-                case 0x44: stack.push("typeof(" + pop() + ")"); break; // TypeOf
-                case 0x54: bin("instanceof"); break;
+                case 0x26:
+                    add(pos, "trace(" + pop() + ");");
+                    break; // Trace
+                case 0x0a:
+                    bin("+");
+                    break;
+                case 0x0b:
+                    bin("-");
+                    break;
+                case 0x0c:
+                    bin("*");
+                    break;
+                case 0x0d:
+                    bin("/");
+                    break;
+                case 0x47:
+                    bin("+");
+                    break; // Add2
+                case 0x3f:
+                    bin("%");
+                    break; // Modulo
+                case 0x48:
+                    bin("<");
+                    break; // Less2
+                case 0x49:
+                    bin("==");
+                    break; // Equals2
+                case 0x0e:
+                    bin("==");
+                    break; // Equals
+                case 0x0f:
+                    bin("<");
+                    break; // Less
+                case 0x67:
+                    bin(">");
+                    break; // Greater
+                case 0x10:
+                    bin("&&");
+                    break; // And
+                case 0x11:
+                    bin("||");
+                    break; // Or
+                case 0x12:
+                    stack.push("!(" + pop() + ")");
+                    break; // Not
+                case 0x21:
+                    bin("+");
+                    break; // StringAdd (concat)
+                case 0x60:
+                    bin("&");
+                    break;
+                case 0x61:
+                    bin("|");
+                    break;
+                case 0x62:
+                    bin("^");
+                    break;
+                case 0x63:
+                    bin("<<");
+                    break;
+                case 0x64:
+                    bin(">>");
+                    break;
+                case 0x65:
+                    bin(">>>");
+                    break;
+                case 0x66:
+                    bin("===");
+                    break; // StrictEquals
+                case 0x50:
+                    stack.push("(" + pop() + " + 1)");
+                    break; // Increment
+                case 0x51:
+                    stack.push("(" + pop() + " - 1)");
+                    break; // Decrement
+                case 0x4a:
+                    stack.push("Number(" + pop() + ")");
+                    break; // ToNumber
+                case 0x4b:
+                    stack.push("String(" + pop() + ")");
+                    break; // ToString
+                case 0x44:
+                    stack.push("typeof(" + pop() + ")");
+                    break; // TypeOf
+                case 0x54:
+                    bin("instanceof");
+                    break;
                 case 0x22: { // GetProperty
                     String i = pop();
                     String t = pop();
@@ -276,23 +338,43 @@ public final class Avm1Decompiler {
                     add(pos, t + "[" + i + "] = " + v + ";");
                     break;
                 }
-                case 0x9b: return defineFunction(pos, pl, next, false);
-                case 0x8e: return defineFunction(pos, pl, next, true);
+                case 0x9b:
+                    return defineFunction(pos, pl, next, false);
+                case 0x8e:
+                    return defineFunction(pos, pl, next, true);
                 case 0x83: { // GetURL
                     String url = cstr(pl);
                     String target = cstr(cstrEnd(pl));
                     add(pos, "getURL(\"" + url + "\", \"" + target + "\");");
                     break;
                 }
-                case 0x9a: add(pos, "getURL(" + pop() + ", " + pop() + ");"); break; // GetURL2
-                case 0x81: add(pos, "gotoAndStop(" + u16(pl) + ");"); break; // GotoFrame
-                case 0x8c: add(pos, "gotoAndStop(\"" + cstr(pl) + "\");"); break; // GotoLabel
-                case 0x06: add(pos, "play();"); break;
-                case 0x07: add(pos, "stop();"); break;
-                case 0x04: add(pos, "nextFrame();"); break;
-                case 0x05: add(pos, "prevFrame();"); break;
-                case 0x8b: add(pos, "setTarget(\"" + cstr(pl) + "\");"); break;
-                case 0x20: add(pos, "setTarget(" + pop() + ");"); break; // SetTarget2
+                case 0x9a:
+                    add(pos, "getURL(" + pop() + ", " + pop() + ");");
+                    break; // GetURL2
+                case 0x81:
+                    add(pos, "gotoAndStop(" + u16(pl) + ");");
+                    break; // GotoFrame
+                case 0x8c:
+                    add(pos, "gotoAndStop(\"" + cstr(pl) + "\");");
+                    break; // GotoLabel
+                case 0x06:
+                    add(pos, "play();");
+                    break;
+                case 0x07:
+                    add(pos, "stop();");
+                    break;
+                case 0x04:
+                    add(pos, "nextFrame();");
+                    break;
+                case 0x05:
+                    add(pos, "prevFrame();");
+                    break;
+                case 0x8b:
+                    add(pos, "setTarget(\"" + cstr(pl) + "\");");
+                    break;
+                case 0x20:
+                    add(pos, "setTarget(" + pop() + ");");
+                    break; // SetTarget2
                 case 0x87: { // StoreRegister (non-destructive: value stays on stack)
                     int reg = u8(pl);
                     String v = pop();
@@ -311,7 +393,7 @@ public final class Avm1Decompiler {
                     break;
                 case 0x9d: { // If
                     String c = pop();
-                    condAt.put(pos, new String[] { negate(c), c });
+                    condAt.put(pos, new String[]{negate(c), c});
                     termAt.put(pos, Structured.COND);
                     targetAt.put(pos, next + s16(pl));
                     break;
@@ -376,8 +458,7 @@ public final class Avm1Decompiler {
                 if (preloadGlobal) {
                     regs.put(r++, "_global");
                 }
-            }
-            else {
+            } else {
                 for (int i = 0; i < numParams; i++) {
                     params.add(cstr(q));
                     q = cstrEnd(q);
@@ -388,11 +469,10 @@ public final class Avm1Decompiler {
             String body = new Scope(bodyStart, bodyStart + codeSize, indent + 1, regs).run();
             String header = name.isEmpty() ? "function (" : "function " + name + "(";
             String fn = header + String.join(", ", params) + ") {\n" + body
-                + "    ".repeat(Math.max(0, indent)) + "}";
+                    + "    ".repeat(Math.max(0, indent)) + "}";
             if (name.isEmpty()) {
                 stack.push(fn);
-            }
-            else {
+            } else {
                 add(pos, fn);
             }
             return codeSize;
@@ -403,17 +483,30 @@ public final class Avm1Decompiler {
             while (p < endOfAction) {
                 int type = u8(p++);
                 switch (type) {
-                    case 0: stack.push('"' + escape(cstr(p)) + '"'); p = cstrEnd(p); break;
+                    case 0:
+                        stack.push('"' + escape(cstr(p)) + '"');
+                        p = cstrEnd(p);
+                        break;
                     case 1: {
                         int bits = (int) u32(p);
                         stack.push(fmt(Float.intBitsToFloat(bits)));
                         p += 4;
                         break;
                     }
-                    case 2: stack.push("null"); break;
-                    case 3: stack.push("undefined"); break;
-                    case 4: stack.push(regName(u8(p))); p += 1; break;
-                    case 5: stack.push(u8(p) != 0 ? "true" : "false"); p += 1; break;
+                    case 2:
+                        stack.push("null");
+                        break;
+                    case 3:
+                        stack.push("undefined");
+                        break;
+                    case 4:
+                        stack.push(regName(u8(p)));
+                        p += 1;
+                        break;
+                    case 5:
+                        stack.push(u8(p) != 0 ? "true" : "false");
+                        p += 1;
+                        break;
                     case 6: {
                         long lo = u32(p);
                         long hi = u32(p + 4);
@@ -421,10 +514,20 @@ public final class Avm1Decompiler {
                         p += 8;
                         break;
                     }
-                    case 7: stack.push(Integer.toString((int) u32(p))); p += 4; break;
-                    case 8: stack.push(constRef(u8(p))); p += 1; break;
-                    case 9: stack.push(constRef(u16(p))); p += 2; break;
-                    default: return;
+                    case 7:
+                        stack.push(Integer.toString((int) u32(p)));
+                        p += 4;
+                        break;
+                    case 8:
+                        stack.push(constRef(u8(p)));
+                        p += 1;
+                        break;
+                    case 9:
+                        stack.push(constRef(u16(p)));
+                        p += 2;
+                        break;
+                    default:
+                        return;
                 }
             }
         }
@@ -434,8 +537,7 @@ public final class Avm1Decompiler {
             int c;
             try {
                 c = Integer.parseInt(n.trim());
-            }
-            catch (NumberFormatException e) {
+            } catch (NumberFormatException e) {
                 c = 0;
             }
             String[] a = new String[c];
@@ -520,8 +622,8 @@ public final class Avm1Decompiler {
         if (cond.startsWith("!(") && cond.endsWith(")")) {
             return cond.substring(2, cond.length() - 1);
         }
-        String[][] flips = { { " == ", " != " }, { " != ", " == " }, { " < ", " >= " },
-            { " >= ", " < " }, { " > ", " <= " }, { " <= ", " > " }, { " === ", " !== " } };
+        String[][] flips = {{" == ", " != "}, {" != ", " == "}, {" < ", " >= "}, {" >= ", " < "},
+                {" > ", " <= "}, {" <= ", " > "}, {" === ", " !== "}};
         for (String[] f : flips) {
             if (cond.contains(f[0])) {
                 return cond.replace(f[0], f[1]);
@@ -539,6 +641,6 @@ public final class Avm1Decompiler {
 
     private static String escape(String s) {
         return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
-            .replace("\r", "\\r").replace("\t", "\\t");
+                .replace("\r", "\\r").replace("\t", "\\t");
     }
 }

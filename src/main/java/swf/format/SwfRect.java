@@ -1,8 +1,7 @@
 package swf.format;
 
 /**
- * A bit-packed RECT record (frame size etc.). Values are in twips
- * (1/20th of a pixel).
+ * A bit-packed RECT record (frame size etc.). Values are in twips (1/20th of a pixel).
  */
 public final class SwfRect {
 

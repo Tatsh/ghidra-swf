@@ -1,9 +1,9 @@
 package swf.format;
 
 /**
- * One decoded field within a tag payload: the byte range it occupies, how it
- * should be typed in the listing, and a human-readable name and note. Produced
- * by {@link SwfStructure} and applied by the loader.
+ * One decoded field within a tag payload: the byte range it occupies, how it should be typed in the
+ * listing, and a human-readable name and note. Produced by {@link SwfStructure} and applied by the
+ * loader.
  */
 public final class SwfField {
 

@@ -3,8 +3,8 @@ package swf.abc;
 import java.io.IOException;
 
 /**
- * A method_body_info record. {@link #codeOffset} is the absolute offset of
- * the bytecode within the SWF image, i.e. the function entry point address.
+ * A method_body_info record. {@link #codeOffset} is the absolute offset of the bytecode within the
+ * SWF image, i.e. the function entry point address.
  */
 public final class AbcMethodBody {
 
@@ -61,10 +61,10 @@ public final class AbcMethodBody {
         ExceptionInfo[] exceptions = new ExceptionInfo[exceptionCount];
         for (int i = 0; i < exceptionCount; i++) {
             exceptions[i] = new ExceptionInfo(r.readU30(), r.readU30(), r.readU30(), r.readU30(),
-                r.readU30());
+                    r.readU30());
         }
         AbcTrait[] traits = AbcTrait.parseTraits(r);
         return new AbcMethodBody(method, maxStack, localCount, initScopeDepth, maxScopeDepth,
-            codeOffset, codeLength, exceptions, traits);
+                codeOffset, codeLength, exceptions, traits);
     }
 }

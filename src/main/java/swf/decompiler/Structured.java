@@ -10,10 +10,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Structures a list of basic blocks (produced by a VM-specific decompiler)
- * into if / if-else / while / do-while source, falling back to labelled goto
- * for control flow that is not a recognised reducible shape (so the output is
- * always faithful). Shared by the AVM2 and AVM1 decompilers.
+ * Structures a list of basic blocks (produced by a VM-specific decompiler) into if / if-else /
+ * while / do-while source, falling back to labelled goto for control flow that is not a recognised
+ * reducible shape (so the output is always faithful). Shared by the AVM2 and AVM1 decompilers.
  */
 public final class Structured {
 
@@ -124,18 +123,16 @@ public final class Structured {
                             emit(tIdx, eIdx, indent + 1, loops, out, blocks.get(eIdx).start);
                             line(out, indent, "}");
                             i = eIdx;
-                        }
-                        else {
+                        } else {
                             line(out, indent, "if (" + b.fallCond + ") {");
                             emit(i + 1, tIdx, indent + 1, loops, out, blocks.get(tIdx).start);
                             line(out, indent, "}");
                             i = tIdx;
                         }
-                    }
-                    else {
+                    } else {
                         String ctl = control(b.target, regionExit, loops);
                         line(out, indent,
-                            "if (" + b.takenCond + ") " + (ctl == null ? "{ }" : ctl));
+                                "if (" + b.takenCond + ") " + (ctl == null ? "{ }" : ctl));
                         i++;
                     }
                     break;
@@ -186,11 +183,10 @@ public final class Structured {
     }
 
     /**
-     * Emits a {@code try} with one or more {@code catch} clauses (and a
-     * {@code finally} for a type-* handler) for the group of exception handlers
-     * that share this try-body start. The try body and each handler must be
-     * contiguous, forward, non-overlapping block ranges; otherwise returns -1
-     * and the caller falls back to labelled-goto flow.
+     * Emits a {@code try} with one or more {@code catch} clauses (and a {@code finally} for a
+     * type-* handler) for the group of exception handlers that share this try-body start. The try
+     * body and each handler must be contiguous, forward, non-overlapping block ranges; otherwise
+     * returns -1 and the caller falls back to labelled-goto flow.
      */
     private int emitTry(List<Try> group, int i, int to, int indent, Deque<int[]> loops,
             StringBuilder out) {
@@ -220,7 +216,8 @@ public final class Structured {
             joinPos = blocks.get(firstHandler - 1).target;
         }
         int endIdx = joinPos >= 0 && idx(joinPos) > lastHandler && idx(joinPos) <= to
-                ? idx(joinPos) : to;
+                ? idx(joinPos)
+                : to;
         if (endIdx <= lastHandler) {
             endIdx = to;
         }
@@ -276,10 +273,9 @@ public final class Structured {
     }
 
     /**
-     * If the JUMP block at {@code preIdx} is the pre-header of a pre-tested
-     * loop — it jumps to the bottom condition of the loop that begins at the
-     * next block, and that condition branches back to the loop header — returns
-     * the loop-end block index; otherwise -1.
+     * If the JUMP block at {@code preIdx} is the pre-header of a pre-tested loop — it jumps to the
+     * bottom condition of the loop that begins at the next block, and that condition branches back
+     * to the loop header — returns the loop-end block index; otherwise -1.
      */
     private int preTestedLoop(int preIdx, int to) {
         int headerIdx = preIdx + 1;
@@ -295,8 +291,9 @@ public final class Structured {
             return -1;
         }
         Block test = blocks.get(end - 1);
-        return test.term == COND && test.target == header
-            && blocks.get(preIdx).target == test.start ? end : -1;
+        return test.term == COND && test.target == header && blocks.get(preIdx).target == test.start
+                ? end
+                : -1;
     }
 
     private void emitPreTestedLoop(int headerIdx, int loopEnd, int indent, Deque<int[]> loops,
@@ -304,22 +301,22 @@ public final class Structured {
         Block header = blocks.get(headerIdx);
         Block test = blocks.get(loopEnd - 1);
         int exitPos = loopEnd < blocks.size() ? blocks.get(loopEnd).start : codeLen;
-        loops.push(new int[] { header.start, exitPos });
+        loops.push(new int[]{header.start, exitPos});
         activeLoops.add(header.start);
         // for-recovery: the block just before the test ends with an increment
         // and falls through to the test.
         int backIdx = loopEnd - 2;
         Block back = backIdx >= headerIdx ? blocks.get(backIdx) : null;
         String incr = back != null && back.term == FALL
-            ? forIncrement2(test.takenCond, back) : null;
+                ? forIncrement2(test.takenCond, back)
+                : null;
         if (incr != null) {
             line(out, indent, "for (; " + test.takenCond + "; " + incr + ") {");
             emit(headerIdx, backIdx, indent + 1, loops, out, back.start);
             label(back, indent + 1, out);
             emitStmtsExceptLast(back, indent + 1, out);
             line(out, indent, "}");
-        }
-        else {
+        } else {
             line(out, indent, "while (" + test.takenCond + ") {");
             emit(headerIdx, loopEnd - 1, indent + 1, loops, out, test.start);
             line(out, indent, "}");
@@ -356,7 +353,7 @@ public final class Structured {
         int loopEnd = loopExtentRaw(from, to);
         int exitPos = loopEnd < blocks.size() ? blocks.get(loopEnd).start : codeLen;
         label(header, indent, out);
-        loops.push(new int[] { header.start, exitPos });
+        loops.push(new int[]{header.start, exitPos});
         activeLoops.add(header.start);
         if (header.term == COND && (idx(header.target) >= loopEnd || header.target == exitPos)) {
             emitStmts(header, indent, out);
@@ -372,14 +369,12 @@ public final class Structured {
                 label(back, indent + 1, out);
                 emitStmtsExceptLast(back, indent + 1, out);
                 line(out, indent, "}");
-            }
-            else {
+            } else {
                 line(out, indent, "while (" + header.fallCond + ") {");
                 emit(from + 1, loopEnd, indent + 1, loops, out, header.start);
                 line(out, indent, "}");
             }
-        }
-        else {
+        } else {
             Block test = blocks.get(loopEnd - 1);
             line(out, indent, "do {");
             emit(from, loopEnd - 1, indent + 1, loops, out, test.start);
@@ -391,10 +386,9 @@ public final class Structured {
     }
 
     /**
-     * If {@code back} is the loop-back block consisting solely of an increment
-     * assignment {@code v = (v + k)} (or -) to a variable the loop condition
-     * tests, returns that assignment without its trailing semicolon for use as
-     * a for-loop update; otherwise null.
+     * If {@code back} is the loop-back block consisting solely of an increment assignment
+     * {@code v = (v + k)} (or -) to a variable the loop condition tests, returns that assignment
+     * without its trailing semicolon for use as a for-loop update; otherwise null.
      */
     private String forIncrement(String cond, Block back) {
         if (back.term != JUMP || back.stmts.isEmpty()) {
@@ -506,8 +500,10 @@ public final class Structured {
         out.append("    ".repeat(Math.max(0, indent))).append(s).append('\n');
     }
 
-    /** Returns a statement with its (optional) embedded source-address marker
-     * removed, for text inspection (the marker is U+0001 &lt;digits&gt; U+0002). */
+    /**
+     * Returns a statement with its (optional) embedded source-address marker removed, for text
+     * inspection (the marker is U+0001 &lt;digits&gt; U+0002).
+     */
     static String code(String s) {
         int a = s.indexOf('\u0001');
         if (a < 0) {

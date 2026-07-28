@@ -18,13 +18,12 @@ import swf.format.SwfTag;
 import swf.format.SwfTagTypes;
 
 /**
- * Recovers embedded resources (sounds, images, binary data) from a SWF image
- * and repairs each into a self-contained, playable or viewable file: MP3s get
- * their SeekSamples prefix stripped (or their stream blocks concatenated), PCM
- * is wrapped in a WAV header, JPEGs get the shared JPEGTables merged and the
- * erroneous marker removed, lossless bitmaps are inflated into PNGs, and binary
- * data is sniffed by magic bytes. All logic is pure so it can be tested and run
- * without a Ghidra runtime.
+ * Recovers embedded resources (sounds, images, binary data) from a SWF image and repairs each into
+ * a self-contained, playable or viewable file: MP3s get their SeekSamples prefix stripped (or their
+ * stream blocks concatenated), PCM is wrapped in a WAV header, JPEGs get the shared JPEGTables
+ * merged and the erroneous marker removed, lossless bitmaps are inflated into PNGs, and binary data
+ * is sniffed by magic bytes. All logic is pure so it can be tested and run without a Ghidra
+ * runtime.
  */
 public final class ResourceExtractor {
 
@@ -49,8 +48,7 @@ public final class ResourceExtractor {
             long data = tag.getDataOffset();
             long end = tag.getEndOffset();
 
-            if (code == SwfTagTypes.SOUND_STREAM_HEAD
-                || code == SwfTagTypes.SOUND_STREAM_HEAD2) {
+            if (code == SwfTagTypes.SOUND_STREAM_HEAD || code == SwfTagTypes.SOUND_STREAM_HEAD2) {
                 flushStream(out, streamData, streamFormat, streamAddress, streamIndex);
                 if (streamData != null) {
                     streamIndex++;
@@ -89,10 +87,10 @@ public final class ResourceExtractor {
                     return jpegImage(image, tag, (int) data + 2, (int) end, names);
                 case SwfTagTypes.DEFINE_BITS_JPEG3:
                     return jpegImage(image, tag, (int) data + 6,
-                        (int) data + 6 + (int) readU32(image, data + 2), names);
+                            (int) data + 6 + (int) readU32(image, data + 2), names);
                 case SwfTagTypes.DEFINE_BITS_JPEG4:
                     return jpegImage(image, tag, (int) data + 8,
-                        (int) data + 8 + (int) readU32(image, data + 2), names);
+                            (int) data + 8 + (int) readU32(image, data + 2), names);
                 case SwfTagTypes.DEFINE_BITS_LOSSLESS:
                     return lossless(image, tag, data, end, names, false);
                 case SwfTagTypes.DEFINE_BITS_LOSSLESS2:
@@ -102,13 +100,12 @@ public final class ResourceExtractor {
                 default:
                     return null;
             }
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             // Fall back to a raw dump so the resource is still exportable.
             int charId = data + 2 <= end ? readU16(image, data) : -1;
             return new SwfResource(tag.getHeaderOffset(), charId,
-                resourceName(names, charId, tag.getName(), tag.getHeaderOffset()),
-                tag.getName() + " (raw)", "bin", slice(image, (int) data, (int) end));
+                    resourceName(names, charId, tag.getName(), tag.getHeaderOffset()),
+                    tag.getName() + " (raw)", "bin", slice(image, (int) data, (int) end));
         }
     }
 
@@ -129,11 +126,11 @@ public final class ResourceExtractor {
         if (format == 0 || format == 3) {
             byte[] pcm = slice(image, body, (int) end);
             return new SwfResource(tag.getHeaderOffset(), soundId, name, "PCM (WAV)", "wav",
-                wav(pcm, rate, channels, bits));
+                    wav(pcm, rate, channels, bits));
         }
         String label = format == 1 ? "ADPCM" : format >= 4 && format <= 6 ? "Nellymoser" : "Speex";
         return new SwfResource(tag.getHeaderOffset(), soundId, name, label + " (raw)", "bin",
-            slice(image, body, (int) end));
+                slice(image, body, (int) end));
     }
 
     private static SwfResource jpegWithTables(byte[] image, SwfTag tag, long data, long end,
@@ -142,8 +139,8 @@ public final class ResourceExtractor {
         byte[] img = slice(image, (int) data + 2, (int) end);
         byte[] merged = jpegTables == null ? img : concat(jpegTables, img);
         return new SwfResource(tag.getHeaderOffset(), charId,
-            resourceName(names, charId, "Image", tag.getHeaderOffset()), "JPEG", "jpg",
-            fixJpeg(merged));
+                resourceName(names, charId, "Image", tag.getHeaderOffset()), "JPEG", "jpg",
+                fixJpeg(merged));
     }
 
     private static SwfResource jpegImage(byte[] image, SwfTag tag, int from, int to,
@@ -153,8 +150,8 @@ public final class ResourceExtractor {
         String[] sniff = sniff(img);
         byte[] payload = "jpg".equals(sniff[1]) ? fixJpeg(img) : img;
         return new SwfResource(tag.getHeaderOffset(), charId,
-            resourceName(names, charId, "Image", tag.getHeaderOffset()), sniff[0], sniff[1],
-            payload);
+                resourceName(names, charId, "Image", tag.getHeaderOffset()), sniff[0], sniff[1],
+                payload);
     }
 
     private static SwfResource lossless(byte[] image, SwfTag tag, long data, long end,
@@ -174,7 +171,7 @@ public final class ResourceExtractor {
         byte[] png = png(bmp);
         String type = losslessName(format, v2);
         return new SwfResource(tag.getHeaderOffset(), charId,
-            resourceName(names, charId, "Image", tag.getHeaderOffset()), type, "png", png);
+                resourceName(names, charId, "Image", tag.getHeaderOffset()), type, "png", png);
     }
 
     private static SwfResource binary(byte[] image, SwfTag tag, int from, int to,
@@ -183,8 +180,8 @@ public final class ResourceExtractor {
         byte[] payload = slice(image, from, Math.min(to, (int) tag.getEndOffset()));
         String[] sniff = sniff(payload);
         return new SwfResource(tag.getHeaderOffset(), charId,
-            resourceName(names, charId, "BinaryData", tag.getHeaderOffset()),
-            "BinaryData (" + sniff[0] + ")", sniff[1], payload);
+                resourceName(names, charId, "BinaryData", tag.getHeaderOffset()),
+                "BinaryData (" + sniff[0] + ")", sniff[1], payload);
     }
 
     private static void flushStream(List<SwfResource> out, ByteArrayOutputStream streamData,
@@ -195,10 +192,9 @@ public final class ResourceExtractor {
         byte[] bytes = streamData.toByteArray();
         if (format == 2) {
             out.add(new SwfResource(address, -1, "stream" + index, "MP3 stream", "mp3", bytes));
-        }
-        else {
+        } else {
             out.add(new SwfResource(address, -1, "stream" + index, "audio stream (raw)", "bin",
-                bytes));
+                    bytes));
         }
     }
 
@@ -226,8 +222,7 @@ public final class ResourceExtractor {
                     img.setRGB(x, y, idx < nColors ? palette[idx] : 0);
                 }
             }
-        }
-        else if (format == 4) {
+        } else if (format == 4) {
             int stride = (w * 2 + 3) & ~3;
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
@@ -239,8 +234,7 @@ public final class ResourceExtractor {
                     img.setRGB(x, y, 0xff000000 | (scale5(r) << 16) | (scale5(g) << 8) | scale5(b));
                 }
             }
-        }
-        else { // format 5: 24-bit (v1) or 32-bit RGBA (v2), 4 bytes per pixel
+        } else { // format 5: 24-bit (v1) or 32-bit RGBA (v2), 4 bytes per pixel
             int stride = w * 4;
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
@@ -265,8 +259,7 @@ public final class ResourceExtractor {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(img, "png", out);
             return out.toByteArray();
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -277,7 +270,7 @@ public final class ResourceExtractor {
     static byte[] fixJpeg(byte[] jpeg) {
         for (int i = 0; i + 3 < jpeg.length; i++) {
             if ((jpeg[i] & 0xff) == 0xff && (jpeg[i + 1] & 0xff) == 0xd9
-                && (jpeg[i + 2] & 0xff) == 0xff && (jpeg[i + 3] & 0xff) == 0xd8) {
+                    && (jpeg[i + 2] & 0xff) == 0xff && (jpeg[i + 3] & 0xff) == 0xd8) {
                 byte[] out = new byte[jpeg.length - 4];
                 System.arraycopy(jpeg, 0, out, 0, i);
                 System.arraycopy(jpeg, i + 4, out, i, jpeg.length - i - 4);
@@ -311,19 +304,19 @@ public final class ResourceExtractor {
     /** Returns {type, extension} sniffed from leading magic bytes. */
     static String[] sniff(byte[] b) {
         if (starts(b, 0xff, 0xd8, 0xff)) {
-            return new String[] { "JPEG", "jpg" };
+            return new String[]{"JPEG", "jpg"};
         }
         if (starts(b, 0x89, 0x50, 0x4e, 0x47)) {
-            return new String[] { "PNG", "png" };
+            return new String[]{"PNG", "png"};
         }
         if (starts(b, 0x47, 0x49, 0x46)) {
-            return new String[] { "GIF", "gif" };
+            return new String[]{"GIF", "gif"};
         }
         if (b.length >= 3 && (b[0] == 'F' || b[0] == 'C' || b[0] == 'Z') && b[1] == 'W'
-            && b[2] == 'S') {
-            return new String[] { "SWF", "swf" };
+                && b[2] == 'S') {
+            return new String[]{"SWF", "swf"};
         }
-        return new String[] { "binary", "bin" };
+        return new String[]{"binary", "bin"};
     }
 
     // SWF scanning helpers ------------------------------------------------------------------
@@ -358,8 +351,8 @@ public final class ResourceExtractor {
                 while (pos < end && image[(int) pos] != 0) {
                     pos++;
                 }
-                names.putIfAbsent(id,
-                    new String(image, startName, (int) pos - startName, StandardCharsets.UTF_8));
+                names.putIfAbsent(id, new String(image, startName, (int) pos - startName,
+                        StandardCharsets.UTF_8));
                 pos++;
             }
         }
@@ -412,11 +405,9 @@ public final class ResourceExtractor {
                 }
                 out.write(buffer, 0, n);
             }
-        }
-        catch (DataFormatException e) {
+        } catch (DataFormatException e) {
             throw new RuntimeException(e);
-        }
-        finally {
+        } finally {
             inflater.end();
         }
         return out.toByteArray();
@@ -432,7 +423,7 @@ public final class ResourceExtractor {
     private static long readU32(byte[] image, long offset) {
         int o = (int) offset;
         return (image[o] & 0xffL) | ((image[o + 1] & 0xffL) << 8) | ((image[o + 2] & 0xffL) << 16)
-            | ((image[o + 3] & 0xffL) << 24);
+                | ((image[o + 3] & 0xffL) << 24);
     }
 
     private static byte[] slice(byte[] image, int from, int to) {

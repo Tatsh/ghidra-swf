@@ -4,11 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Walks a tag payload into a list of {@link SwfField}s. Byte-aligned scalars,
- * colours, and strings are described precisely; bit-packed records (RECT,
- * MATRIX, CXFORM, shape and glyph streams) are delineated as byte spans with a
- * decoded summary, since Ghidra data types are byte-granular. A walker that runs
- * off the end of the payload yields no fields, and the loader falls back to a
+ * Walks a tag payload into a list of {@link SwfField}s. Byte-aligned scalars, colours, and strings
+ * are described precisely; bit-packed records (RECT, MATRIX, CXFORM, shape and glyph streams) are
+ * delineated as byte spans with a decoded summary, since Ghidra data types are byte-granular. A
+ * walker that runs off the end of the payload yields no fields, and the loader falls back to a
  * plain byte-array fill for that tag.
  */
 public final class SwfStructure {
@@ -29,25 +28,23 @@ public final class SwfStructure {
     }
 
     /**
-     * Parses the payload of {@code tag}. Returns an empty list for tags this
-     * class does not model or for any payload that fails to decode cleanly.
+     * Parses the payload of {@code tag}. Returns an empty list for tags this class does not model
+     * or for any payload that fails to decode cleanly.
      */
     public static List<SwfField> parse(byte[] image, SwfTag tag) {
         return parse(image, tag, -1);
     }
 
     /**
-     * Parses the payload of {@code tag}, using {@code streamSoundFormat} (the
-     * compression declared by the preceding SoundStreamHead, or -1 if unknown)
-     * to decode SoundStreamBlock payloads.
+     * Parses the payload of {@code tag}, using {@code streamSoundFormat} (the compression declared
+     * by the preceding SoundStreamHead, or -1 if unknown) to decode SoundStreamBlock payloads.
      */
     public static List<SwfField> parse(byte[] image, SwfTag tag, int streamSoundFormat) {
         SwfStructure s = new SwfStructure(image, tag.getDataOffset(), tag.getEndOffset(),
-            streamSoundFormat);
+                streamSoundFormat);
         try {
             s.walk(tag.getCode());
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return List.of();
         }
         return s.fields;
@@ -260,8 +257,7 @@ public final class SwfStructure {
         for (int i = 0; i < count; i++) {
             if (shape4) {
                 lineStyle2(alpha);
-            }
-            else {
+            } else {
                 u16("lineWidth", "twips");
                 color("lineColor", alpha);
             }
@@ -274,8 +270,7 @@ public final class SwfStructure {
         if (extended && count == 0xff) {
             count = reader.readU16();
             add(at, 3, SwfField.Kind.BYTES, name, "extended count = " + count);
-        }
-        else {
+        } else {
             add(at, 1, SwfField.Kind.U8, name, null);
         }
         return count;
@@ -286,12 +281,10 @@ public final class SwfStructure {
         add(reader.offset() - 1, 1, SwfField.Kind.U8, "fillStyleType", fillTypeName(type));
         if (type == 0x00) {
             color("color", alpha);
-        }
-        else if (type == 0x10 || type == 0x12 || type == 0x13) {
+        } else if (type == 0x10 || type == 0x12 || type == 0x13) {
             matrix("gradientMatrix");
             gradient(alpha, type == 0x13);
-        }
-        else { // 0x40-0x43 bitmap
+        } else { // 0x40-0x43 bitmap
             u16("bitmapId", null);
             matrix("bitmapMatrix");
         }
@@ -310,15 +303,13 @@ public final class SwfStructure {
         reader.readUnsigned(1); // NoClose
         reader.readUnsigned(2); // EndCapStyle
         reader.align();
-        add(flagsAt, 2, SwfField.Kind.BYTES, "lineStyleFlags",
-            "caps, join, and scaling options");
+        add(flagsAt, 2, SwfField.Kind.BYTES, "lineStyleFlags", "caps, join, and scaling options");
         if (join == 2) {
             u16("miterLimitFactor", "8.8 fixed-point");
         }
         if (hasFill == 1) {
             fillStyle(alpha, true);
-        }
-        else {
+        } else {
             color("lineColor", alpha);
         }
     }
@@ -327,7 +318,7 @@ public final class SwfStructure {
         int info = reader.readU8();
         int numRecords = info & 0x0f;
         add(reader.offset() - 1, 1, SwfField.Kind.U8, "gradientInfo",
-            "SpreadMode, InterpolationMode, and " + numRecords + " records");
+                "SpreadMode, InterpolationMode, and " + numRecords + " records");
         for (int i = 0; i < numRecords; i++) {
             u8("ratio", null);
             color("color", alpha);
@@ -355,8 +346,7 @@ public final class SwfStructure {
             boolean hasColor = (flags & 0x04) != 0;
             boolean hasYOffset = (flags & 0x02) != 0;
             boolean hasXOffset = (flags & 0x01) != 0;
-            add(reader.offset() - 1, 1, SwfField.Kind.U8, "textRecordFlags",
-                "style-change record");
+            add(reader.offset() - 1, 1, SwfField.Kind.U8, "textRecordFlags", "style-change record");
             if (hasFont) {
                 u16("fontId", null);
             }
@@ -380,7 +370,7 @@ public final class SwfStructure {
             int glyphLen = reader.offset() - glyphStart;
             if (glyphLen > 0) {
                 add(glyphStart, glyphLen, SwfField.Kind.BYTES, "glyphEntries",
-                    glyphCount + " GLYPHENTRYs (bit-packed)");
+                        glyphCount + " GLYPHENTRYs (bit-packed)");
             }
         }
     }
@@ -419,7 +409,7 @@ public final class SwfStructure {
         addFlag(on, html, "HTML");
         addFlag(on, useOutlines, "UseOutlines");
         add(flagStart, 2, SwfField.Kind.BYTES, "flags",
-            on.isEmpty() ? "no flags set" : String.join(", ", on));
+                on.isEmpty() ? "no flags set" : String.join(", ", on));
         if (hasFont == 1) {
             u16("fontId", null);
         }
@@ -462,7 +452,7 @@ public final class SwfStructure {
             offsets[i] = reader.readU16();
         }
         add(tableStart, numGlyphs * 2, SwfField.Kind.BYTES, "offsetTable",
-            numGlyphs + " glyph offsets (UI16)");
+                numGlyphs + " glyph offsets (UI16)");
         emitGlyphs(tableStart, offsets, (int) end);
     }
 
@@ -470,7 +460,7 @@ public final class SwfStructure {
         u16("fontId", null);
         int flags = reader.readU8();
         add(reader.offset() - 1, 1, SwfField.Kind.U8, "flags",
-            "HasLayout, ShiftJIS, SmallText, ANSI, WideOffsets, WideCodes, Italic, Bold");
+                "HasLayout, ShiftJIS, SmallText, ANSI, WideOffsets, WideCodes, Italic, Bold");
         boolean hasLayout = (flags & 0x80) != 0;
         boolean wideOffsets = (flags & 0x08) != 0;
         boolean wideCodes = (flags & 0x04) != 0;
@@ -490,7 +480,7 @@ public final class SwfStructure {
         }
         long codeTableOffset = entryWidth == 4 ? reader.readU32() : reader.readU16();
         add(tableStart, (numGlyphs + 1) * entryWidth, SwfField.Kind.BYTES, "offsetTable",
-            "glyph offset table and code table offset");
+                "glyph offset table and code table offset");
         int codeTableStart = tableStart + (int) codeTableOffset;
         if (codeTableStart < reader.offset() || codeTableStart > end) {
             throw new IllegalStateException("bad code table offset");
@@ -499,8 +489,9 @@ public final class SwfStructure {
         int codeWidth = wideCodes ? 2 : 1;
         for (int i = 0; i < numGlyphs; i++) {
             int code = codeWidth == 2 ? reader.readU16() : reader.readU8();
-            add(reader.offset() - codeWidth, codeWidth, codeWidth == 2 ? SwfField.Kind.U16
-                : SwfField.Kind.U8, "code" + i, charNote(code));
+            add(reader.offset() - codeWidth, codeWidth,
+                    codeWidth == 2 ? SwfField.Kind.U16 : SwfField.Kind.U8, "code" + i,
+                    charNote(code));
         }
         if (hasLayout) {
             fontLayout(numGlyphs, wideCodes);
@@ -518,7 +509,7 @@ public final class SwfStructure {
             }
             if (glyphEnd > glyphStart) {
                 add(glyphStart, glyphEnd - glyphStart, SwfField.Kind.BYTES, "glyph" + i,
-                    "glyph SHAPE (bit-packed)");
+                        "glyph SHAPE (bit-packed)");
             }
         }
         int cur = reader.offset();
@@ -544,8 +535,7 @@ public final class SwfStructure {
             if (wideCodes) {
                 u16("kernLeft" + i, null);
                 u16("kernRight" + i, null);
-            }
-            else {
+            } else {
                 u8("kernLeft" + i, null);
                 u8("kernRight" + i, null);
             }
@@ -569,7 +559,7 @@ public final class SwfStructure {
         u8("playbackFlags", "playback rate, size, and channel bits");
         int streamFlags = reader.readU8();
         add(reader.offset() - 1, 1, SwfField.Kind.U8, "streamFlags",
-            "compression, rate, size, and channel bits");
+                "compression, rate, size, and channel bits");
         u16("streamSampleCount", "samples per SoundStreamBlock");
         int compression = (streamFlags >> 4) & 0x0f;
         if (compression == 2) {
@@ -583,9 +573,9 @@ public final class SwfStructure {
             u16("sampleCount", "samples in this block");
             s16("seekSamples", "encoder delay / seek offset, in samples");
             blob("mp3Frames", "MPEG Layer III frames for this frame's audio");
-        }
-        else {
-            String note = streamSoundFormat < 0 ? "streaming audio (see the SoundStreamHead)"
+        } else {
+            String note = streamSoundFormat < 0
+                    ? "streaming audio (see the SoundStreamHead)"
                     : soundFormatName(streamSoundFormat) + " streaming audio";
             blob("streamSoundData", note);
         }
@@ -605,16 +595,16 @@ public final class SwfStructure {
         int rate = (flags >> 2) & 0x03;
         int size = (flags >> 1) & 0x01;
         int type = flags & 0x01;
-        add(reader.offset() - 1, 1, SwfField.Kind.U8, "soundFlags", soundFormatName(format) + ", "
-            + soundRateHz(rate) + " Hz, " + (size == 1 ? "16-bit" : "8-bit") + ", "
-            + (type == 1 ? "stereo" : "mono"));
+        add(reader.offset() - 1, 1, SwfField.Kind.U8, "soundFlags",
+                soundFormatName(format) + ", " + soundRateHz(rate) + " Hz, "
+                        + (size == 1 ? "16-bit" : "8-bit") + ", "
+                        + (type == 1 ? "stereo" : "mono"));
         u32("sampleCount", null);
         if (format == 2) {
             // MP3SOUNDDATA: a SeekSamples prefix, then a plain MPEG Layer III stream.
             s16("seekSamples", "encoder delay / seek offset, in samples (not part of the MP3)");
             blob("mp3Frames", "MPEG Layer III frames, each with its own frame header");
-        }
-        else {
+        } else {
             blob("soundData", soundFormatName(format) + " audio data");
         }
     }
@@ -623,7 +613,7 @@ public final class SwfStructure {
         u16("characterId", null);
         int alphaOffset = (int) reader.readU32();
         add(reader.offset() - 4, 4, SwfField.Kind.U32, "alphaDataOffset",
-            "bytes of image data before the alpha channel");
+                "bytes of image data before the alpha channel");
         if (jpeg4) {
             u16("deblockParam", "8.8 fixed-point");
         }
@@ -633,7 +623,7 @@ public final class SwfStructure {
         }
         if (alphaOffset > 0) {
             add(imageStart, alphaOffset, SwfField.Kind.BYTES, "imageData",
-                "JPEG, PNG, or GIF image data");
+                    "JPEG, PNG, or GIF image data");
         }
         reader.skip(alphaOffset);
         blob("alphaData", "zlib-compressed alpha channel");
@@ -642,8 +632,8 @@ public final class SwfStructure {
     private void walkBitsLossless(boolean version2) {
         u16("characterId", null);
         int format = reader.readU8();
-        add(reader.offset() - 1, 1, SwfField.Kind.U8, "bitmapFormat", losslessFormatName(format,
-            version2));
+        add(reader.offset() - 1, 1, SwfField.Kind.U8, "bitmapFormat",
+                losslessFormatName(format, version2));
         u16("bitmapWidth", "pixels");
         u16("bitmapHeight", "pixels");
         if (format == 3) {
@@ -730,8 +720,7 @@ public final class SwfStructure {
 
     private void walkButtonSound() {
         u16("buttonId", null);
-        String[] states =
-            { "overUpToIdle", "idleToOverUp", "overUpToOverDown", "overDownToOverUp" };
+        String[] states = {"overUpToIdle", "idleToOverUp", "overUpToOverDown", "overDownToOverUp"};
         for (String state : states) {
             int soundChar = reader.readU16();
             add(reader.offset() - 2, 2, SwfField.Kind.U16, state + "SoundChar", null);
@@ -816,13 +805,13 @@ public final class SwfStructure {
             throw new IllegalStateException("bad morph EndEdges offset");
         }
         if (endEdgesStart > startEdgesStart) {
-            add(startEdgesStart, endEdgesStart - startEdgesStart, SwfField.Kind.BYTES,
-                "startEdges", "SHAPE (bit-packed)");
+            add(startEdgesStart, endEdgesStart - startEdgesStart, SwfField.Kind.BYTES, "startEdges",
+                    "SHAPE (bit-packed)");
         }
         reader.skip(endEdgesStart - startEdgesStart);
         if (end > endEdgesStart) {
             add(endEdgesStart, (int) end - endEdgesStart, SwfField.Kind.BYTES, "endEdges",
-                "SHAPE (bit-packed)");
+                    "SHAPE (bit-packed)");
         }
     }
 
@@ -839,13 +828,11 @@ public final class SwfStructure {
         if (type == 0x00) {
             rgba("startColor");
             rgba("endColor");
-        }
-        else if (type == 0x10 || type == 0x12 || type == 0x13) {
+        } else if (type == 0x10 || type == 0x12 || type == 0x13) {
             matrix("startMatrix");
             matrix("endMatrix");
             morphGradient();
-        }
-        else {
+        } else {
             u16("bitmapId", null);
             matrix("startMatrix");
             matrix("endMatrix");
@@ -868,8 +855,7 @@ public final class SwfStructure {
         for (int i = 0; i < count; i++) {
             if (v2) {
                 morphLineStyle2();
-            }
-            else {
+            } else {
                 u16("startWidth", "twips");
                 u16("endWidth", "twips");
                 rgba("startColor");
@@ -896,8 +882,7 @@ public final class SwfStructure {
         }
         if (hasFill == 1) {
             morphFillStyle();
-        }
-        else {
+        } else {
             rgba("startColor");
             rgba("endColor");
         }
@@ -931,7 +916,7 @@ public final class SwfStructure {
             boolean hasBlend = version2 && (flags & 0x20) != 0;
             boolean hasFilter = version2 && (flags & 0x10) != 0;
             add(reader.offset() - 1, 1, SwfField.Kind.U8, "buttonRecordFlags",
-                "hitTest, down, over, and up state bits");
+                    "hitTest, down, over, and up state bits");
             u16("characterId", null);
             u16("placeDepth", null);
             matrix("placeMatrix");
@@ -1011,7 +996,7 @@ public final class SwfStructure {
         addFlag(on, hasClassName, "HasClassName");
         addFlag(on, hasClipActions, "HasClipActions");
         add(flagStart, 2, SwfField.Kind.BYTES, "flags",
-            on.isEmpty() ? "no flags set" : String.join(", ", on));
+                on.isEmpty() ? "no flags set" : String.join(", ", on));
         u16("depth", null);
         if (hasClassName == 1 || (hasImage == 1 && hasCharacter == 1)) {
             stringz("className");
@@ -1142,7 +1127,7 @@ public final class SwfStructure {
         addFlag(on, hasClipDepth, "HasClipDepth");
         addFlag(on, hasClipActions, "HasClipActions");
         add(flagStart, 1, SwfField.Kind.BYTES, "flags",
-            on.isEmpty() ? "no flags set" : String.join(", ", on));
+                on.isEmpty() ? "no flags set" : String.join(", ", on));
         u16("depth", null);
         if (hasCharacter == 1) {
             u16("characterId", null);
@@ -1203,13 +1188,13 @@ public final class SwfStructure {
         int at = reader.offset();
         reader.readEncodedU32();
         add(at, reader.offset() - at, SwfField.Kind.BYTES, name,
-            note == null ? "EncodedU32" : note);
+                note == null ? "EncodedU32" : note);
     }
 
     private void soundInfo() {
         int flags = reader.readU8();
         add(reader.offset() - 1, 1, SwfField.Kind.U8, "soundInfoFlags",
-            "SyncStop, SyncNoMultiple, HasEnvelope, HasLoops, HasOutPoint, HasInPoint");
+                "SyncStop, SyncNoMultiple, HasEnvelope, HasLoops, HasOutPoint, HasInPoint");
         if ((flags & 0x01) != 0) {
             u32("inPoint", "samples");
         }
@@ -1239,8 +1224,7 @@ public final class SwfStructure {
     private void color(String name, boolean alpha) {
         if (alpha) {
             rgba(name);
-        }
-        else {
+        } else {
             long at = reader.offset();
             reader.skip(3);
             add(at, 3, SwfField.Kind.RGB, name, null);
@@ -1287,7 +1271,7 @@ public final class SwfStructure {
         SwfRect r = SwfRect.parse(image, at);
         reader.skip(r.byteSize);
         add(at, r.byteSize, SwfField.Kind.BYTES, name, "RECT " + r + " (twips " + r.xMin + ","
-            + r.yMin + " to " + r.xMax + "," + r.yMax + ")");
+                + r.yMin + " to " + r.xMax + "," + r.yMax + ")");
     }
 
     private void matrix(String name) {
@@ -1307,7 +1291,7 @@ public final class SwfStructure {
         reader.readSigned(nt);
         reader.align();
         add(at, reader.offset() - at, SwfField.Kind.BYTES, name,
-            "MATRIX (scale, rotate, and translate)");
+                "MATRIX (scale, rotate, and translate)");
     }
 
     private void cxform(String name, boolean withAlpha) {
@@ -1328,7 +1312,7 @@ public final class SwfStructure {
         }
         reader.align();
         add(at, reader.offset() - at, SwfField.Kind.BYTES, name,
-            withAlpha ? "CXFORMWITHALPHA" : "CXFORM");
+                withAlpha ? "CXFORMWITHALPHA" : "CXFORM");
     }
 
     private int bit() {

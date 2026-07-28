@@ -1,9 +1,9 @@
 package swf.format;
 
 /**
- * MSB-first bit reader over a byte range, with byte-aligned scalar reads. Used
- * to walk the bit-packed SWF records (RECT, MATRIX, and the like) while tracking
- * exact byte boundaries so each logical field can be typed or delineated.
+ * MSB-first bit reader over a byte range, with byte-aligned scalar reads. Used to walk the
+ * bit-packed SWF records (RECT, MATRIX, and the like) while tracking exact byte boundaries so each
+ * logical field can be typed or delineated.
  */
 public final class SwfBitReader {
 
@@ -67,7 +67,7 @@ public final class SwfBitReader {
         align();
         require(4);
         long value = (data[byteOffset] & 0xffL) | ((data[byteOffset + 1] & 0xffL) << 8)
-            | ((data[byteOffset + 2] & 0xffL) << 16) | ((data[byteOffset + 3] & 0xffL) << 24);
+                | ((data[byteOffset + 2] & 0xffL) << 16) | ((data[byteOffset + 3] & 0xffL) << 24);
         byteOffset += 4;
         return value;
     }

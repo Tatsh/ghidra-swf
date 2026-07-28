@@ -45,6 +45,14 @@
             id="org.eclipse.jdt.core.formatter.insert_space_after_comma_in_method_invocation_arguments"
             value="insert"
         />
+    <setting
+            id="org.eclipse.jdt.core.formatter.insert_space_before_colon_in_case"
+            value="do not insert"
+        />
+    <setting
+            id="org.eclipse.jdt.core.formatter.insert_space_before_colon_in_default"
+            value="do not insert"
+        />
     <setting id="org.eclipse.jdt.core.formatter.join_wrapped_lines" value="true" />
     <setting id="org.eclipse.jdt.core.compiler.source" value="21" />
     <setting id="org.eclipse.jdt.core.compiler.compliance" value="21" />

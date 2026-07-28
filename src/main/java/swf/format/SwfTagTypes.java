@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * SWF tag type codes and names, per the SWF File Format Specification v19
- * and the JPEXS Free Flash Decompiler tag registry.
+ * SWF tag type codes and names, per the SWF File Format Specification v19 and the JPEXS Free Flash
+ * Decompiler tag registry.
  */
 public final class SwfTagTypes {
 

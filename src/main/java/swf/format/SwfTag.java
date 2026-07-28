@@ -3,9 +3,9 @@ package swf.format;
 import java.util.List;
 
 /**
- * One tag record in the (uncompressed) SWF image. All offsets are absolute
- * offsets into the normalized uncompressed file image, so they map 1:1 onto
- * memory addresses once the loader places the image at offset 0.
+ * One tag record in the (uncompressed) SWF image. All offsets are absolute offsets into the
+ * normalized uncompressed file image, so they map 1:1 onto memory addresses once the loader places
+ * the image at offset 0.
  */
 public final class SwfTag {
 
@@ -65,6 +65,6 @@ public final class SwfTag {
     @Override
     public String toString() {
         return String.format("%s (code %d) @ 0x%x len 0x%x", getName(), code, dataOffset,
-            dataLength);
+                dataLength);
     }
 }

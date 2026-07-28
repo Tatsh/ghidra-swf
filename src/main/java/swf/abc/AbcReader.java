@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Cursor-based reader for ABC (ActionScript Byte Code) primitives over the
- * full SWF image. Positions are absolute image offsets so parsed structures
- * can be mapped straight to program addresses.
+ * Cursor-based reader for ABC (ActionScript Byte Code) primitives over the full SWF image.
+ * Positions are absolute image offsets so parsed structures can be mapped straight to program
+ * addresses.
  */
 public final class AbcReader {
 
@@ -39,8 +39,8 @@ public final class AbcReader {
 
     private void require(long n) throws IOException {
         if (pos + n > end) {
-            throw new IOException(
-                String.format("ABC data truncated at 0x%x (need %d bytes, end 0x%x)", pos, n, end));
+            throw new IOException(String
+                    .format("ABC data truncated at 0x%x (need %d bytes, end 0x%x)", pos, n, end));
         }
     }
 
@@ -57,8 +57,8 @@ public final class AbcReader {
     }
 
     /**
-     * Variable-length 30-bit unsigned integer: 1-5 bytes, 7 value bits per
-     * byte (little-endian order), high bit is the continuation flag.
+     * Variable-length 30-bit unsigned integer: 1-5 bytes, 7 value bits per byte (little-endian
+     * order), high bit is the continuation flag.
      */
     public int readU30() throws IOException {
         long v = readVariableLength();

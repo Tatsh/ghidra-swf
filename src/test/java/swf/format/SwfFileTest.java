@@ -15,12 +15,11 @@ public class SwfFileTest {
 
     /** A minimal uncompressed movie: RECT(nbits=0), 24fps, 1 frame, ShowFrame, End. */
     private static byte[] fwsBody() {
-        return new byte[] {
-            0x00, // RECT nbits=0 -> all zero, 1 byte
-            0x00, 0x18, // frame rate 0x1800 = 24.0
-            0x01, 0x00, // frame count = 1
-            0x40, 0x00, // ShowFrame (code 1, len 0)
-            0x00, 0x00 // End (code 0, len 0)
+        return new byte[]{0x00, // RECT nbits=0 -> all zero, 1 byte
+                0x00, 0x18, // frame rate 0x1800 = 24.0
+                0x01, 0x00, // frame count = 1
+                0x40, 0x00, // ShowFrame (code 1, len 0)
+                0x00, 0x00 // End (code 0, len 0)
         };
     }
 
@@ -41,7 +40,7 @@ public class SwfFileTest {
     }
 
     private static byte[] header(char c0, char c1, char c2, int version) {
-        return new byte[] { (byte) c0, (byte) c1, (byte) c2, (byte) version, 0, 0, 0, 0 };
+        return new byte[]{(byte) c0, (byte) c1, (byte) c2, (byte) version, 0, 0, 0, 0};
     }
 
     @Test

@@ -8,9 +8,8 @@ import ghidra.framework.plugintool.util.PluginStatus;
 import ghidra.program.model.listing.Program;
 
 /**
- * Lists the SWF's embedded resources (sounds, images, binary data) in a docked
- * "SWF Resources" panel and exports them as self-contained, playable or
- * viewable files.
+ * Lists the SWF's embedded resources (sounds, images, binary data) in a docked "SWF Resources"
+ * panel and exports them as self-contained, playable or viewable files.
  */
 //@formatter:off
 @PluginInfo(

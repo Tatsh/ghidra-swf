@@ -7,6 +7,7 @@ import java.util.Map;
  * AVM2 opcode metadata: mnemonic and operand descriptor for every opcode.
  *
  * The operand descriptor is a compact string, one character per operand:
+ *
  * <pre>
  *   m multiname index (u30)   s string index (u30)   i int index (u30)
  *   U uint index (u30)        d double index (u30)   n namespace index (u30)
@@ -16,6 +17,7 @@ import java.util.Map;
  *   8 u8                      b s8                   o s24 branch offset
  *   D debug (u8,u30,u8,u30)   S lookupswitch (s24,u30 count,(count+1) s24)
  * </pre>
+ *
  * All lowercase index kinds are LEB128 (variable length).
  */
 public final class Avm2Ops {

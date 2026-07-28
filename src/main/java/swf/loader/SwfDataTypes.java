@@ -11,9 +11,9 @@ import ghidra.program.model.data.UnsignedIntegerDataType;
 import ghidra.program.model.data.UnsignedShortDataType;
 
 /**
- * Builds and caches the Flash-specific data types the loader applies to typed
- * asset tags. Every type lives under the {@code /SWF} category so it is grouped
- * beneath the SWF file in Ghidra's Data Type Manager.
+ * Builds and caches the Flash-specific data types the loader applies to typed asset tags. Every
+ * type lives under the {@code /SWF} category so it is grouped beneath the SWF file in Ghidra's Data
+ * Type Manager.
  */
 final class SwfDataTypes {
 
@@ -22,23 +22,20 @@ final class SwfDataTypes {
     private final Map<Integer, DataType> cache = new HashMap<>();
 
     /**
-     * Returns the RECORDHEADER structure for a tag: a UI16 packing the tag code
-     * (upper 10 bits) and length (lower 6 bits), followed by a UI32 length when
-     * the tag uses the six-byte long form.
+     * Returns the RECORDHEADER structure for a tag: a UI16 packing the tag code (upper 10 bits) and
+     * length (lower 6 bits), followed by a UI32 length when the tag uses the six-byte long form.
      */
     DataType tagHeader(boolean longForm) {
         int key = longForm ? -6 : -2;
         if (cache.containsKey(key)) {
             return cache.get(key);
         }
-        DataType type = longForm
-            ? struct("SWF_TagHeaderLong", s -> {
-                s.add(u16(), "tagCodeAndLength", "(code << 6) | 0x3F; length is in the next field");
-                s.add(u32(), "length", "payload length in bytes");
-            })
-            : struct("SWF_TagHeader", s -> {
-                s.add(u16(), "tagCodeAndLength", "(code << 6) | length");
-            });
+        DataType type = longForm ? struct("SWF_TagHeaderLong", s -> {
+            s.add(u16(), "tagCodeAndLength", "(code << 6) | 0x3F; length is in the next field");
+            s.add(u32(), "length", "payload length in bytes");
+        }) : struct("SWF_TagHeader", s -> {
+            s.add(u16(), "tagCodeAndLength", "(code << 6) | length");
+        });
         cache.put(key, type);
         return type;
     }
@@ -59,7 +56,7 @@ final class SwfDataTypes {
                 return struct("SWF_DefineSound", s -> {
                     s.add(u16(), "soundId", null);
                     s.add(ByteDataType.dataType, "flags",
-                        "format<<4 | rate<<2 | sampleSize<<1 | type");
+                            "format<<4 | rate<<2 | sampleSize<<1 | type");
                     s.add(u32(), "sampleCount", null);
                 });
             case swf.format.SwfTagTypes.DEFINE_BINARY_DATA:
@@ -94,7 +91,7 @@ final class SwfDataTypes {
                     s.add(u16(), "height", null);
                     s.add(ByteDataType.dataType, "flags", "deblocking and smoothing bits");
                     s.add(ByteDataType.dataType, "codecId",
-                        "2=H.263, 3=screen, 4=VP6, 5=VP6-alpha");
+                            "2=H.263, 3=screen, 4=VP6, 5=VP6-alpha");
                 });
             case swf.format.SwfTagTypes.DEFINE_SPRITE:
                 return struct("SWF_DefineSprite", s -> {
@@ -117,7 +114,7 @@ final class SwfDataTypes {
             case swf.format.SwfTagTypes.DEFINE_TEXT2:
                 return struct("SWF_DefineText", s -> {
                     s.add(u16(), "characterId",
-                        "a bit-packed RECT bounds, matrix, and text records follow");
+                            "a bit-packed RECT bounds, matrix, and text records follow");
                 });
             case swf.format.SwfTagTypes.DEFINE_EDIT_TEXT:
                 return struct("SWF_DefineEditText", s -> {
@@ -133,7 +130,7 @@ final class SwfDataTypes {
             case swf.format.SwfTagTypes.FILE_ATTRIBUTES:
                 return struct("SWF_FileAttributes", s -> {
                     s.add(u32(), "flags",
-                        "UseDirectBlit, UseGPU, HasMetadata, ActionScript3, UseNetwork bits");
+                            "UseDirectBlit, UseGPU, HasMetadata, ActionScript3, UseNetwork bits");
                 });
             case swf.format.SwfTagTypes.SET_BACKGROUND_COLOR:
                 return struct("SWF_SetBackgroundColor", s -> {

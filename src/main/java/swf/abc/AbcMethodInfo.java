@@ -3,8 +3,8 @@ package swf.abc;
 import java.io.IOException;
 
 /**
- * A method_info record: signature and flags. The code lives separately in a
- * method_body_info that references this record by index.
+ * A method_info record: signature and flags. The code lives separately in a method_body_info that
+ * references this record by index.
  */
 public final class AbcMethodInfo {
 
@@ -53,8 +53,7 @@ public final class AbcMethodInfo {
             for (int i = 0; i < paramCount; i++) {
                 paramNames[i] = r.readU30();
             }
-        }
-        else {
+        } else {
             paramNames = new int[0];
         }
         return new AbcMethodInfo(paramTypes, returnType, name, flags, paramNames);

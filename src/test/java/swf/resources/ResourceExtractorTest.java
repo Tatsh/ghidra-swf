@@ -9,21 +9,21 @@ public class ResourceExtractorTest {
 
     @Test
     public void fixJpegRemovesErroneousMarker() {
-        byte[] in = { (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xD9, (byte) 0xFF,
-            (byte) 0xD8, 0x2A };
+        byte[] in = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xD9, (byte) 0xFF, (byte) 0xD8,
+                0x2A};
         byte[] out = ResourceExtractor.fixJpeg(in);
-        assertArrayEquals(new byte[] { (byte) 0xFF, (byte) 0xD8, 0x2A }, out);
+        assertArrayEquals(new byte[]{(byte) 0xFF, (byte) 0xD8, 0x2A}, out);
     }
 
     @Test
     public void fixJpegLeavesCleanDataUntouched() {
-        byte[] in = { (byte) 0xFF, (byte) 0xD8, 0x12, 0x34, (byte) 0xFF, (byte) 0xD9 };
+        byte[] in = {(byte) 0xFF, (byte) 0xD8, 0x12, 0x34, (byte) 0xFF, (byte) 0xD9};
         assertArrayEquals(in, ResourceExtractor.fixJpeg(in));
     }
 
     @Test
     public void wavHasRiffHeaderAndSizes() {
-        byte[] pcm = { 1, 2, 3, 4 };
+        byte[] pcm = {1, 2, 3, 4};
         byte[] wav = ResourceExtractor.wav(pcm, 44100, 2, 16);
         assertEquals(44 + pcm.length, wav.length);
         assertEquals('R', wav[0]);
@@ -40,11 +40,11 @@ public class ResourceExtractorTest {
 
     @Test
     public void sniffDetectsFormats() {
-        assertEquals("png", ResourceExtractor.sniff(
-            new byte[] { (byte) 0x89, 0x50, 0x4e, 0x47, 0, 0 })[1]);
-        assertEquals("jpg", ResourceExtractor.sniff(
-            new byte[] { (byte) 0xff, (byte) 0xd8, (byte) 0xff, 0, 0, 0 })[1]);
-        assertEquals("swf", ResourceExtractor.sniff(new byte[] { 'C', 'W', 'S', 8, 0, 0 })[1]);
-        assertEquals("bin", ResourceExtractor.sniff(new byte[] { 0, 1, 2, 3, 4, 5 })[1]);
+        assertEquals("png",
+                ResourceExtractor.sniff(new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0, 0})[1]);
+        assertEquals("jpg", ResourceExtractor
+                .sniff(new byte[]{(byte) 0xff, (byte) 0xd8, (byte) 0xff, 0, 0, 0})[1]);
+        assertEquals("swf", ResourceExtractor.sniff(new byte[]{'C', 'W', 'S', 8, 0, 0})[1]);
+        assertEquals("bin", ResourceExtractor.sniff(new byte[]{0, 1, 2, 3, 4, 5})[1]);
     }
 }

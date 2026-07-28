@@ -37,12 +37,11 @@ import swf.resources.ResourceExtractor;
 import swf.resources.SwfResource;
 
 /**
- * A docked "Resources" panel listing the embedded resources (sounds, images,
- * binary data) recovered from the SWF, with their address, name, type, and
- * size. Resources are repaired into self-contained files (playable MP3/WAV,
- * viewable PNG/JPEG, and so on). They can be exported to a folder, or opened
- * directly in the default application (double-click or Enter). The Name column
- * is editable (press F2) to control the exported file name.
+ * A docked "Resources" panel listing the embedded resources (sounds, images, binary data) recovered
+ * from the SWF, with their address, name, type, and size. Resources are repaired into
+ * self-contained files (playable MP3/WAV, viewable PNG/JPEG, and so on). They can be exported to a
+ * folder, or opened directly in the default application (double-click or Enter). The Name column is
+ * editable (press F2) to control the exported file name.
  */
 public class SwfResourcesProvider extends ComponentProvider {
 
@@ -87,7 +86,7 @@ public class SwfResourcesProvider extends ComponentProvider {
         var input = table.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
         var actions = table.getActionMap();
         input.put(KeyStroke.getKeyStroke(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK),
-            "swf.selectAll");
+                "swf.selectAll");
         actions.put("swf.selectAll", new AbstractAction() {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent e) {
@@ -119,7 +118,7 @@ public class SwfResourcesProvider extends ComponentProvider {
                 openSelected();
             }
         };
-        open.setPopupMenuData(new MenuData(new String[] { "Open" }, "resource"));
+        open.setPopupMenuData(new MenuData(new String[]{"Open"}, "resource"));
         open.setDescription("Open the resource in the default application");
         open.markHelpUnnecessary();
         dockingTool.addLocalAction(this, open);
@@ -130,10 +129,10 @@ public class SwfResourcesProvider extends ComponentProvider {
                 export(selectedResources());
             }
         };
-        exportSelected.setToolBarData(
-            new ToolBarData(new GIcon("icon.decompiler.action.export"), null));
-        exportSelected.setPopupMenuData(
-            new MenuData(new String[] { "Export Selected..." }, "resource"));
+        exportSelected
+                .setToolBarData(new ToolBarData(new GIcon("icon.decompiler.action.export"), null));
+        exportSelected
+                .setPopupMenuData(new MenuData(new String[]{"Export Selected..."}, "resource"));
         exportSelected.setDescription("Export the selected resources to a folder");
         exportSelected.markHelpUnnecessary();
         dockingTool.addLocalAction(this, exportSelected);
@@ -145,7 +144,7 @@ public class SwfResourcesProvider extends ComponentProvider {
             }
         };
         exportAll.setToolBarData(new ToolBarData(new GIcon("icon.save"), null));
-        exportAll.setPopupMenuData(new MenuData(new String[] { "Export All..." }, "resource"));
+        exportAll.setPopupMenuData(new MenuData(new String[]{"Export All..."}, "resource"));
         exportAll.setDescription("Export every resource to a folder");
         exportAll.markHelpUnnecessary();
         dockingTool.addLocalAction(this, exportAll);
@@ -182,13 +181,12 @@ public class SwfResourcesProvider extends ComponentProvider {
             try {
                 Files.write(new File(dir, r.fileName()).toPath(), r.data);
                 written++;
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 Msg.error(this, "Failed to write " + r.fileName() + ": " + e.getMessage());
             }
         }
         Msg.showInfo(this, panel, "Export Resources",
-            "Exported " + written + " of " + resources.size() + " resource(s) to " + dir);
+                "Exported " + written + " of " + resources.size() + " resource(s) to " + dir);
     }
 
     /** Writes the focused resource to a temp folder and opens it with the OS default app. */
@@ -206,16 +204,14 @@ public class SwfResourcesProvider extends ComponentProvider {
             File file = new File(tempDir, r.fileName());
             Files.write(file.toPath(), r.data);
             if (Desktop.isDesktopSupported()
-                && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                    && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
                 Desktop.getDesktop().open(file);
-            }
-            else {
+            } else {
                 Msg.showInfo(this, panel, "Open Resource", "Wrote " + file.getAbsolutePath());
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             Msg.showError(this, panel, "Open Resource",
-                "Could not open " + r.fileName() + ": " + e.getMessage());
+                    "Could not open " + r.fileName() + ": " + e.getMessage());
         }
     }
 
@@ -233,8 +229,7 @@ public class SwfResourcesProvider extends ComponentProvider {
             byte[] image = new byte[(int) block.getSize()];
             p.getMemory().getBytes(block.getStart(), image);
             model.setResources(ResourceExtractor.list(image));
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             model.setResources(List.of());
             Msg.error(this, "Could not list SWF resources: " + e.getMessage());
         }
@@ -247,7 +242,7 @@ public class SwfResourcesProvider extends ComponentProvider {
 
     private static final class ResourceTableModel extends AbstractSortedTableModel<SwfResource> {
 
-        private static final String[] COLUMNS = { "Address", "Name", "Type", "Size" };
+        private static final String[] COLUMNS = {"Address", "Name", "Type", "Size"};
         private List<SwfResource> resources = new ArrayList<>();
 
         void setResources(List<SwfResource> list) {

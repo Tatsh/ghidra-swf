@@ -45,8 +45,7 @@ public class AbcReaderTest {
     @Test
     public void readsDoubleLittleEndian() throws Exception {
         // 1.0 = 0x3FF0000000000000, little-endian
-        assertEquals(1.0,
-            reader(0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F).readD64(), 0.0);
+        assertEquals(1.0, reader(0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F).readD64(), 0.0);
     }
 
     @Test

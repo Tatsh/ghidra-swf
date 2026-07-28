@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One AVM1 action record located at an absolute offset in the SWF image.
- * Actions with code &lt; 0x80 are a single byte; actions with code &ge; 0x80
- * carry a UI16 length and that many payload bytes.
+ * One AVM1 action record located at an absolute offset in the SWF image. Actions with code &lt;
+ * 0x80 are a single byte; actions with code &ge; 0x80 carry a UI16 length and that many payload
+ * bytes.
  */
 public final class Avm1Action {
 
@@ -36,8 +36,8 @@ public final class Avm1Action {
     }
 
     /**
-     * Walks the action list in {@code image} over [start, end), stopping at
-     * an End action (0x00) or when the range is exhausted.
+     * Walks the action list in {@code image} over [start, end), stopping at an End action (0x00) or
+     * when the range is exhausted.
      */
     public static List<Avm1Action> parse(byte[] image, long start, long end) {
         List<Avm1Action> actions = new ArrayList<>();
@@ -50,8 +50,7 @@ public final class Avm1Action {
                 if (code == 0x00) {
                     break;
                 }
-            }
-            else {
+            } else {
                 if (pos + 3 > end) {
                     break;
                 }

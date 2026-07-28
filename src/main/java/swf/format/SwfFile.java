@@ -12,10 +12,9 @@ import java.util.zip.InflaterInputStream;
 import org.tukaani.xz.LZMAInputStream;
 
 /**
- * A parsed SWF file. The compressed body (CWS/ZWS) is decompressed up front
- * and normalized into a flat "FWS" image whose offsets match the layout in
- * the Adobe SWF File Format Specification, so file offsets can be used
- * directly as memory addresses.
+ * A parsed SWF file. The compressed body (CWS/ZWS) is decompressed up front and normalized into a
+ * flat "FWS" image whose offsets match the layout in the Adobe SWF File Format Specification, so
+ * file offsets can be used directly as memory addresses.
  */
 public final class SwfFile {
 
@@ -79,8 +78,7 @@ public final class SwfFile {
         if (HarmanDecrypt.isEncrypted(raw)) {
             try {
                 raw = HarmanDecrypt.decrypt(raw);
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 throw new IOException("HARMAN SWF decryption failed: " + e.getMessage());
             }
         }
@@ -112,7 +110,7 @@ public final class SwfFile {
         List<SwfTag> tags = parseTags(image, firstTagOffset, image.length, true);
 
         return new SwfFile(compression, version, fileLength, image, frameSize, frameRate,
-            frameCount, firstTagOffset, tags);
+                frameCount, firstTagOffset, tags);
     }
 
     private static byte[] decompress(byte[] raw, Compression compression, long fileLength)
@@ -124,10 +122,8 @@ public final class SwfFile {
         int bodyLength = (int) (fileLength - 8);
         InputStream bodyStream;
         if (compression == Compression.ZLIB) {
-            bodyStream = new InflaterInputStream(
-                new ByteArrayInputStream(raw, 8, raw.length - 8));
-        }
-        else {
+            bodyStream = new InflaterInputStream(new ByteArrayInputStream(raw, 8, raw.length - 8));
+        } else {
             // ZWS: UI32 compressed size, 5 LZMA property bytes, raw LZMA stream.
             if (raw.length < 8 + 4 + 5) {
                 throw new IOException("LZMA SWF truncated");
@@ -137,8 +133,8 @@ public final class SwfFile {
             // Pass -1 (unknown length) so the decoder reads to the LZMA
             // end-marker. SWF LZMA streams carry an end-marker, so supplying
             // the exact size makes xz-java report the stream as corrupt.
-            bodyStream = new LZMAInputStream(
-                new ByteArrayInputStream(raw, 17, raw.length - 17), -1, propsByte, dictSize);
+            bodyStream = new LZMAInputStream(new ByteArrayInputStream(raw, 17, raw.length - 17), -1,
+                    propsByte, dictSize);
         }
 
         ByteArrayOutputStream out = new ByteArrayOutputStream(bodyLength + 8);
@@ -220,17 +216,16 @@ public final class SwfFile {
     }
 
     public boolean hasAvm2Code() {
-        return !findTags(SwfTagTypes.DO_ABC).isEmpty() ||
-            !findTags(SwfTagTypes.DO_ABC2).isEmpty();
+        return !findTags(SwfTagTypes.DO_ABC).isEmpty() || !findTags(SwfTagTypes.DO_ABC2).isEmpty();
     }
 
     public boolean hasAvm1Code() {
-        if (!findTags(SwfTagTypes.DO_ACTION).isEmpty() ||
-            !findTags(SwfTagTypes.DO_INIT_ACTION).isEmpty()) {
+        if (!findTags(SwfTagTypes.DO_ACTION).isEmpty()
+                || !findTags(SwfTagTypes.DO_INIT_ACTION).isEmpty()) {
             return true;
         }
-        return !findTags(SwfTagTypes.DEFINE_BUTTON).isEmpty() ||
-            !findTags(SwfTagTypes.DEFINE_BUTTON2).isEmpty();
+        return !findTags(SwfTagTypes.DEFINE_BUTTON).isEmpty()
+                || !findTags(SwfTagTypes.DEFINE_BUTTON2).isEmpty();
     }
 
     public Compression getCompression() {
@@ -275,7 +270,7 @@ public final class SwfFile {
     }
 
     static long readUInt32(byte[] data, int offset) {
-        return (data[offset] & 0xffL) | ((data[offset + 1] & 0xffL) << 8) |
-            ((data[offset + 2] & 0xffL) << 16) | ((data[offset + 3] & 0xffL) << 24);
+        return (data[offset] & 0xffL) | ((data[offset + 1] & 0xffL) << 8)
+                | ((data[offset + 2] & 0xffL) << 16) | ((data[offset + 3] & 0xffL) << 24);
     }
 }

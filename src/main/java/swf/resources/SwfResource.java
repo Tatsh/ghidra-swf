@@ -1,9 +1,9 @@
 package swf.resources;
 
 /**
- * One extractable embedded resource (sound, image, binary) recovered from a SWF,
- * already repaired into a self-contained, playable or viewable file in
- * {@link #data}. Produced by {@link ResourceExtractor}.
+ * One extractable embedded resource (sound, image, binary) recovered from a SWF, already repaired
+ * into a self-contained, playable or viewable file in {@link #data}. Produced by
+ * {@link ResourceExtractor}.
  */
 public final class SwfResource {
 

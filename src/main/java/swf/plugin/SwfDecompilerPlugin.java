@@ -9,11 +9,10 @@ import ghidra.program.model.listing.Program;
 import ghidra.program.util.ProgramLocation;
 
 /**
- * Shows a self-contained ActionScript decompilation of the SWF function under
- * the cursor in a docked "ActionScript" panel. Unlike Ghidra's built-in
- * decompiler (which emits C-like pseudocode from the AVM p-code), this renders
- * idiomatic ActionScript reconstructed directly from the ABC / action byte
- * code.
+ * Shows a self-contained ActionScript decompilation of the SWF function under the cursor in a
+ * docked "ActionScript" panel. Unlike Ghidra's built-in decompiler (which emits C-like pseudocode
+ * from the AVM p-code), this renders idiomatic ActionScript reconstructed directly from the ABC /
+ * action byte code.
  */
 //@formatter:off
 @PluginInfo(

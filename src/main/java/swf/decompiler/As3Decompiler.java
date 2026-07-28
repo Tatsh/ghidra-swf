@@ -22,11 +22,10 @@ import swf.abc.Avm2Instruction;
 /**
  * A self-contained AVM2 -&gt; ActionScript 3 decompiler. No external tools.
  *
- * Declarations (packages, classes, extends/implements, typed fields, method
- * signatures) are reconstructed directly from the ABC instance, class and
- * trait tables. Method bodies are reconstructed by simulating the operand
- * stack to rebuild expressions, then the basic-block graph is structured into
- * if / else / while where the control flow is reducible, falling back to
+ * Declarations (packages, classes, extends/implements, typed fields, method signatures) are
+ * reconstructed directly from the ABC instance, class and trait tables. Method bodies are
+ * reconstructed by simulating the operand stack to rebuild expressions, then the basic-block graph
+ * is structured into if / else / while where the control flow is reducible, falling back to
  * labelled goto otherwise so the output is always faithful to the byte code.
  */
 public final class As3Decompiler {
@@ -44,9 +43,9 @@ public final class As3Decompiler {
     }
 
     /**
-     * When enabled, each statement line is prefixed with an invisible source
-     * address marker ({@code <addr>}) so the ActionScript panel can
-     * map cursor addresses to lines. Stripped from all other output.
+     * When enabled, each statement line is prefixed with an invisible source address marker
+     * ({@code <addr>}) so the ActionScript panel can map cursor addresses to lines. Stripped from
+     * all other output.
      */
     public As3Decompiler withSourceMarks(boolean b) {
         this.withMarks = b;
@@ -83,9 +82,9 @@ public final class As3Decompiler {
     }
 
     /**
-     * Collects the fully-qualified class names this ABC imports: every external
-     * type the decompiler would emit an {@code import} declaration for, unioned
-     * across all classes. Used to populate Ghidra's Imports node.
+     * Collects the fully-qualified class names this ABC imports: every external type the decompiler
+     * would emit an {@code import} declaration for, unioned across all classes. Used to populate
+     * Ghidra's Imports node.
      */
     public java.util.Set<String> collectImports(byte[] image) {
         collectedImports.clear();
@@ -96,13 +95,13 @@ public final class As3Decompiler {
     }
 
     /**
-     * Decompiles a single method body to ActionScript statements, prefixed by
-     * its resolved name and signature. Used to annotate Ghidra functions.
+     * Decompiles a single method body to ActionScript statements, prefixed by its resolved name and
+     * signature. Used to annotate Ghidra functions.
      */
     public String decompileMethod(int methodIndex, byte[] image) {
         StringBuilder sb = new StringBuilder();
         sb.append(abc.getMethodName(methodIndex)).append(' ')
-            .append(abc.getMethodSignature(methodIndex)).append(" {\n");
+                .append(abc.getMethodSignature(methodIndex)).append(" {\n");
         sb.append(bodyText(methodIndex, image, 1));
         sb.append("}");
         return finish(cleanup(sb.toString().replace(FIND_PREFIX, "")));
@@ -162,14 +161,13 @@ public final class As3Decompiler {
     // flash.events.Event. Trailing members (".CLICK") are left as-is because
     // the class segment is the first uppercase one.
     private static final java.util.regex.Pattern FQ_TYPE = java.util.regex.Pattern
-        .compile("(?<![\\w.])((?:[a-z_]\\w*\\.)+[A-Z]\\w*)(?![\\w])");
+            .compile("(?<![\\w.])((?:[a-z_]\\w*\\.)+[A-Z]\\w*)(?![\\w])");
 
     /**
-     * Rewrites a decompiled class unit to use {@code import} declarations: every
-     * fully-qualified class reference is collected, emitted as an import inside
-     * the package block, and (when its simple name is unambiguous) shortened to
-     * that simple name throughout the body — as a real ActionScript source file
-     * would be written. String literals are left untouched.
+     * Rewrites a decompiled class unit to use {@code import} declarations: every fully-qualified
+     * class reference is collected, emitted as an import inside the package block, and (when its
+     * simple name is unambiguous) shortened to that simple name throughout the body — as a real
+     * ActionScript source file would be written. String literals are left untouched.
      */
     private String withImports(String pkg, String unit) {
         String masked = maskStrings(unit);
@@ -212,8 +210,9 @@ public final class As3Decompiler {
             String code = parts[i];
             for (String fq : ordered) {
                 if (bySimple.get(simpleName(fq)).size() == 1) {
-                    code = code.replaceAll("(?<![\\w.])" + java.util.regex.Pattern.quote(fq)
-                        + "(?![\\w])", simpleName(fq));
+                    code = code.replaceAll(
+                            "(?<![\\w.])" + java.util.regex.Pattern.quote(fq) + "(?![\\w])",
+                            simpleName(fq));
                 }
             }
             parts[i] = code;
@@ -233,14 +232,12 @@ public final class As3Decompiler {
                 cur.setLength(0);
                 cur.append(c);
                 inStr = true;
-            }
-            else if (inStr && c == '"' && text.charAt(i - 1) != '\\') {
+            } else if (inStr && c == '"' && text.charAt(i - 1) != '\\') {
                 cur.append(c);
                 parts.add(cur.toString());
                 cur.setLength(0);
                 inStr = false;
-            }
-            else {
+            } else {
                 cur.append(c);
             }
         }
@@ -266,8 +263,8 @@ public final class As3Decompiler {
             return "";
         }
         StringBuilder sb = new StringBuilder();
-        sb.append("        public function ").append(simple).append('(')
-            .append(params(mi)).append(") {\n");
+        sb.append("        public function ").append(simple).append('(').append(params(mi))
+                .append(") {\n");
         sb.append(bodyText(inst.initMethodIndex, image, 3));
         sb.append("        }\n");
         return sb.toString();
@@ -287,13 +284,16 @@ public final class As3Decompiler {
             case AbcTrait.KIND_GETTER:
             case AbcTrait.KIND_SETTER: {
                 AbcMethodInfo mi = methodInfo(t.typeOrIndex);
-                String ret = mi == null || mi.returnTypeIndex == 0 ? "*"
+                String ret = mi == null || mi.returnTypeIndex == 0
+                        ? "*"
                         : pool.multinameToString(mi.returnTypeIndex);
-                String accessor = t.kind == AbcTrait.KIND_GETTER ? "get "
+                String accessor = t.kind == AbcTrait.KIND_GETTER
+                        ? "get "
                         : t.kind == AbcTrait.KIND_SETTER ? "set " : "";
                 StringBuilder sb = new StringBuilder();
                 sb.append(mods).append("function ").append(accessor).append(name).append('(')
-                    .append(mi == null ? "" : params(mi)).append("):").append(ret).append(" {\n");
+                        .append(mi == null ? "" : params(mi)).append("):").append(ret)
+                        .append(" {\n");
                 sb.append(bodyText(t.typeOrIndex, image, 3));
                 sb.append("        }\n");
                 return sb.toString();
@@ -353,11 +353,10 @@ public final class As3Decompiler {
             return indent(indentLevel) + "// (no body / abstract)\n";
         }
         try {
-            List<Avm2Instruction> insns =
-                Avm2Instruction.decode(image, body.codeOffset, body.codeLength);
+            List<Avm2Instruction> insns = Avm2Instruction.decode(image, body.codeOffset,
+                    body.codeLength);
             return new MethodDecompiler(methodIndex, body, insns, indentLevel).run();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             return indent(indentLevel) + "// body decode failed: " + e + "\n";
         }
     }
@@ -386,8 +385,7 @@ public final class As3Decompiler {
         do {
             prev = text;
             text = text.replaceAll("\\} else \\{\\n\\s*\\}", "}");
-        }
-        while (!text.equals(prev));
+        } while (!text.equals(prev));
         return text;
     }
 
@@ -395,12 +393,12 @@ public final class As3Decompiler {
 
     private static String escape(String s) {
         return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
-            .replace("\r", "\\r").replace("\t", "\\t");
+                .replace("\r", "\\r").replace("\t", "\\t");
     }
 
     /**
-     * Reconstructs one method body: stack simulation to rebuild expressions,
-     * basic-block construction, then structured emission.
+     * Reconstructs one method body: stack simulation to rebuild expressions, basic-block
+     * construction, then structured emission.
      */
     private final class MethodDecompiler {
         private final int methodIndex;
@@ -433,8 +431,7 @@ public final class As3Decompiler {
                 String decl;
                 if (ex.typeIndex == 0) {
                     decl = "finally";
-                }
-                else {
+                } else {
                     String type = pool.multinameToString(ex.typeIndex);
                     String var = pool.multinameLocalName(ex.varNameIndex);
                     decl = "catch (" + (var.isEmpty() ? "e" : var) + ":" + type + ")";
@@ -449,13 +446,13 @@ public final class As3Decompiler {
                 return; // drop redundant "x = x;" produced by dup/coerce patterns
             }
             stmtsAt.computeIfAbsent(pos, k -> new ArrayList<>())
-                .add(mark(body.codeOffset + pos) + stmt);
+                    .add(mark(body.codeOffset + pos) + stmt);
         }
 
         private boolean isSelfAssign(String s) {
             int eq = s.indexOf(" = ");
             return eq > 0 && s.endsWith(";")
-                && s.substring(0, eq).equals(s.substring(eq + 3, s.length() - 1));
+                    && s.substring(0, eq).equals(s.substring(eq + 3, s.length() - 1));
         }
 
         private List<Structured.Block> buildBlocks() {
@@ -544,30 +541,79 @@ public final class As3Decompiler {
             int[] o = in.operands;
             int pos = in.codePos;
             switch (op) {
-                case 0x24: case 0x25: stack.push(Integer.toString(o[0])); break;
-                case 0x2d: stack.push(intVal(o[0])); break;
-                case 0x2e: stack.push(uintVal(o[0])); break;
-                case 0x2f: stack.push(doubleVal(o[0])); break;
-                case 0x22: stack.push(floatVal(o[0])); break;
-                case 0x54: stack.push("float4#" + o[0]); break;
-                case 0x2c: stack.push('"' + escape(pool.getString(o[0])) + '"'); break;
-                case 0x26: stack.push("true"); break;
-                case 0x27: stack.push("false"); break;
-                case 0x20: stack.push("null"); break;
-                case 0x21: stack.push("undefined"); break;
-                case 0x28: stack.push("NaN"); break;
-                case 0x31: stack.push(pool.getNamespaceName(o[0])); break;
-                case 0xd0: stack.push(local(0)); break;
-                case 0xd1: stack.push(local(1)); break;
-                case 0xd2: stack.push(local(2)); break;
-                case 0xd3: stack.push(local(3)); break;
-                case 0x62: stack.push(local(o[0])); break;
-                case 0xd4: add(pos, local(0) + " = " + pop() + ";"); break;
-                case 0xd5: add(pos, local(1) + " = " + pop() + ";"); break;
-                case 0xd6: add(pos, local(2) + " = " + pop() + ";"); break;
-                case 0xd7: add(pos, local(3) + " = " + pop() + ";"); break;
-                case 0x63: add(pos, local(o[0]) + " = " + pop() + ";"); break;
-                case 0x2a: stack.push(stack.isEmpty() ? "undefined" : stack.peek()); break;
+                case 0x24:
+                case 0x25:
+                    stack.push(Integer.toString(o[0]));
+                    break;
+                case 0x2d:
+                    stack.push(intVal(o[0]));
+                    break;
+                case 0x2e:
+                    stack.push(uintVal(o[0]));
+                    break;
+                case 0x2f:
+                    stack.push(doubleVal(o[0]));
+                    break;
+                case 0x22:
+                    stack.push(floatVal(o[0]));
+                    break;
+                case 0x54:
+                    stack.push("float4#" + o[0]);
+                    break;
+                case 0x2c:
+                    stack.push('"' + escape(pool.getString(o[0])) + '"');
+                    break;
+                case 0x26:
+                    stack.push("true");
+                    break;
+                case 0x27:
+                    stack.push("false");
+                    break;
+                case 0x20:
+                    stack.push("null");
+                    break;
+                case 0x21:
+                    stack.push("undefined");
+                    break;
+                case 0x28:
+                    stack.push("NaN");
+                    break;
+                case 0x31:
+                    stack.push(pool.getNamespaceName(o[0]));
+                    break;
+                case 0xd0:
+                    stack.push(local(0));
+                    break;
+                case 0xd1:
+                    stack.push(local(1));
+                    break;
+                case 0xd2:
+                    stack.push(local(2));
+                    break;
+                case 0xd3:
+                    stack.push(local(3));
+                    break;
+                case 0x62:
+                    stack.push(local(o[0]));
+                    break;
+                case 0xd4:
+                    add(pos, local(0) + " = " + pop() + ";");
+                    break;
+                case 0xd5:
+                    add(pos, local(1) + " = " + pop() + ";");
+                    break;
+                case 0xd6:
+                    add(pos, local(2) + " = " + pop() + ";");
+                    break;
+                case 0xd7:
+                    add(pos, local(3) + " = " + pop() + ";");
+                    break;
+                case 0x63:
+                    add(pos, local(o[0]) + " = " + pop() + ";");
+                    break;
+                case 0x2a:
+                    stack.push(stack.isEmpty() ? "undefined" : stack.peek());
+                    break;
                 case 0x29: {
                     String t = pop();
                     if (hasSideEffect(t)) {
@@ -575,24 +621,41 @@ public final class As3Decompiler {
                     }
                     break;
                 }
-                case 0x30: pop(); break;
-                case 0x1d: case 0x1c: break;
-                case 0x64: stack.push("global"); break;
-                case 0x65: stack.push("this"); break;
-                case 0x60: stack.push(pool.multinameToString(o[0])); break;
-                case 0x5d: case 0x5e: case 0x5f:
+                case 0x30:
+                    pop();
+                    break;
+                case 0x1d:
+                case 0x1c:
+                    break;
+                case 0x64:
+                    stack.push("global");
+                    break;
+                case 0x65:
+                    stack.push("this");
+                    break;
+                case 0x60:
+                    stack.push(pool.multinameToString(o[0]));
+                    break;
+                case 0x5d:
+                case 0x5e:
+                case 0x5f:
                     stack.push(FIND_PREFIX + pool.multinameLocalName(o[0]));
                     break;
-                case 0x66: stack.push(member(pop(), pool.multinameLocalName(o[0]))); break;
-                case 0x61: case 0x68: {
+                case 0x66:
+                    stack.push(member(pop(), pool.multinameLocalName(o[0])));
+                    break;
+                case 0x61:
+                case 0x68: {
                     String val = pop();
                     String obj = pop();
                     add(pos, member(obj, pool.multinameLocalName(o[0])) + " = " + val + ";");
                     break;
                 }
-                case 0x6a: stack.push("delete " + member(pop(), pool.multinameLocalName(o[0])));
+                case 0x6a:
+                    stack.push("delete " + member(pop(), pool.multinameLocalName(o[0])));
                     break;
-                case 0x46: case 0x4c: {
+                case 0x46:
+                case 0x4c: {
                     String[] a = popArgs(o[1]);
                     stack.push(callExpr(pop(), pool.multinameLocalName(o[0]), a));
                     break;
@@ -602,14 +665,14 @@ public final class As3Decompiler {
                     add(pos, callExpr(pop(), pool.multinameLocalName(o[0]), a) + ";");
                     break;
                 }
-                case 0x45: case 0x4e: {
+                case 0x45:
+                case 0x4e: {
                     String[] a = popArgs(o[1]);
                     pop();
                     String call = "super." + pool.multinameLocalName(o[0]) + "(" + argList(a) + ")";
                     if (op == 0x4e) {
                         add(pos, call + ";");
-                    }
-                    else {
+                    } else {
                         stack.push(call);
                     }
                     break;
@@ -628,7 +691,7 @@ public final class As3Decompiler {
                 case 0x4a: {
                     String[] a = popArgs(o[1]);
                     stack.push("new " + member(pop(), pool.multinameLocalName(o[0])) + "("
-                        + argList(a) + ")");
+                            + argList(a) + ")");
                     break;
                 }
                 case 0x49: {
@@ -654,44 +717,116 @@ public final class As3Decompiler {
                     stack.push(x.append("}").toString());
                     break;
                 }
-                case 0x56: stack.push("[" + argList(popArgs(o[0])) + "]"); break;
-                case 0x6c: stack.push(member(pop(), "slot" + o[0])); break;
+                case 0x56:
+                    stack.push("[" + argList(popArgs(o[0])) + "]");
+                    break;
+                case 0x6c:
+                    stack.push(member(pop(), "slot" + o[0]));
+                    break;
                 case 0x6d: {
                     String val = pop();
                     add(pos, member(pop(), "slot" + o[0]) + " = " + val + ";");
                     break;
                 }
-                case 0x80: case 0x82: case 0x83: case 0x84: case 0x85: case 0x88: case 0x89:
-                case 0x73: case 0x74: case 0x75: case 0x76: case 0x70: case 0x77: case 0x81:
+                case 0x80:
+                case 0x82:
+                case 0x83:
+                case 0x84:
+                case 0x85:
+                case 0x88:
+                case 0x89:
+                case 0x73:
+                case 0x74:
+                case 0x75:
+                case 0x76:
+                case 0x70:
+                case 0x77:
+                case 0x81:
                     break;
-                case 0x90: stack.push("-(" + pop() + ")"); break;
-                case 0x96: stack.push("!(" + pop() + ")"); break;
-                case 0x97: stack.push("~(" + pop() + ")"); break;
-                case 0x91: stack.push("(" + pop() + " + 1)"); break;
-                case 0x93: stack.push("(" + pop() + " - 1)"); break;
-                case 0x95: stack.push("typeof(" + pop() + ")"); break;
-                case 0xa0: binary("+"); break;
-                case 0xa1: binary("-"); break;
-                case 0xa2: binary("*"); break;
-                case 0xa3: binary("/"); break;
-                case 0xa4: binary("%"); break;
-                case 0xa5: binary("<<"); break;
-                case 0xa6: binary(">>"); break;
-                case 0xa7: binary(">>>"); break;
-                case 0xa8: binary("&"); break;
-                case 0xa9: binary("|"); break;
-                case 0xaa: binary("^"); break;
-                case 0xab: binary("=="); break;
-                case 0xac: binary("==="); break;
-                case 0xad: binary("<"); break;
-                case 0xae: binary("<="); break;
-                case 0xaf: binary(">"); break;
-                case 0xb0: binary(">="); break;
-                case 0xb1: binary("instanceof"); break;
-                case 0xb4: binary("in"); break;
-                case 0xc5: binary("+"); break;
-                case 0xc6: binary("-"); break;
-                case 0xc7: binary("*"); break;
+                case 0x90:
+                    stack.push("-(" + pop() + ")");
+                    break;
+                case 0x96:
+                    stack.push("!(" + pop() + ")");
+                    break;
+                case 0x97:
+                    stack.push("~(" + pop() + ")");
+                    break;
+                case 0x91:
+                    stack.push("(" + pop() + " + 1)");
+                    break;
+                case 0x93:
+                    stack.push("(" + pop() + " - 1)");
+                    break;
+                case 0x95:
+                    stack.push("typeof(" + pop() + ")");
+                    break;
+                case 0xa0:
+                    binary("+");
+                    break;
+                case 0xa1:
+                    binary("-");
+                    break;
+                case 0xa2:
+                    binary("*");
+                    break;
+                case 0xa3:
+                    binary("/");
+                    break;
+                case 0xa4:
+                    binary("%");
+                    break;
+                case 0xa5:
+                    binary("<<");
+                    break;
+                case 0xa6:
+                    binary(">>");
+                    break;
+                case 0xa7:
+                    binary(">>>");
+                    break;
+                case 0xa8:
+                    binary("&");
+                    break;
+                case 0xa9:
+                    binary("|");
+                    break;
+                case 0xaa:
+                    binary("^");
+                    break;
+                case 0xab:
+                    binary("==");
+                    break;
+                case 0xac:
+                    binary("===");
+                    break;
+                case 0xad:
+                    binary("<");
+                    break;
+                case 0xae:
+                    binary("<=");
+                    break;
+                case 0xaf:
+                    binary(">");
+                    break;
+                case 0xb0:
+                    binary(">=");
+                    break;
+                case 0xb1:
+                    binary("instanceof");
+                    break;
+                case 0xb4:
+                    binary("in");
+                    break;
+                case 0xc5:
+                    binary("+");
+                    break;
+                case 0xc6:
+                    binary("-");
+                    break;
+                case 0xc7:
+                    binary("*");
+                    break;
                 case 0xb3: {
                     String type = pop();
                     stack.push("(" + pop() + " is " + type + ")");
@@ -709,7 +844,10 @@ public final class As3Decompiler {
                     add(pos, "return " + pop() + ";");
                     termAt.put(pos, Structured.RET);
                     break;
-                case 0x47: add(pos, "return;"); termAt.put(pos, Structured.RET); break;
+                case 0x47:
+                    add(pos, "return;");
+                    termAt.put(pos, Structured.RET);
+                    break;
                 case 0x03:
                     add(pos, "throw " + pop() + ";");
                     termAt.put(pos, Structured.THROW);
@@ -718,20 +856,48 @@ public final class As3Decompiler {
                     termAt.put(pos, Structured.JUMP);
                     targetAt.put(pos, in.branchTarget());
                     break;
-                case 0x11: cond(pos, in, unary(pop(), false)); break;
-                case 0x12: cond(pos, in, unary(pop(), true)); break;
-                case 0x13: cmpCond(pos, in, "==", "!="); break;
-                case 0x14: cmpCond(pos, in, "!=", "=="); break;
-                case 0x15: cmpCond(pos, in, "<", ">="); break;
-                case 0x16: cmpCond(pos, in, "<=", ">"); break;
-                case 0x17: cmpCond(pos, in, ">", "<="); break;
-                case 0x18: cmpCond(pos, in, ">=", "<"); break;
-                case 0x19: cmpCond(pos, in, "===", "!=="); break;
-                case 0x1a: cmpCond(pos, in, "!==", "==="); break;
-                case 0x0c: cmpCond(pos, in, ">=", "<"); break;
-                case 0x0d: cmpCond(pos, in, ">", "<="); break;
-                case 0x0e: cmpCond(pos, in, "<=", ">"); break;
-                case 0x0f: cmpCond(pos, in, "<", ">="); break;
+                case 0x11:
+                    cond(pos, in, unary(pop(), false));
+                    break;
+                case 0x12:
+                    cond(pos, in, unary(pop(), true));
+                    break;
+                case 0x13:
+                    cmpCond(pos, in, "==", "!=");
+                    break;
+                case 0x14:
+                    cmpCond(pos, in, "!=", "==");
+                    break;
+                case 0x15:
+                    cmpCond(pos, in, "<", ">=");
+                    break;
+                case 0x16:
+                    cmpCond(pos, in, "<=", ">");
+                    break;
+                case 0x17:
+                    cmpCond(pos, in, ">", "<=");
+                    break;
+                case 0x18:
+                    cmpCond(pos, in, ">=", "<");
+                    break;
+                case 0x19:
+                    cmpCond(pos, in, "===", "!==");
+                    break;
+                case 0x1a:
+                    cmpCond(pos, in, "!==", "===");
+                    break;
+                case 0x0c:
+                    cmpCond(pos, in, ">=", "<");
+                    break;
+                case 0x0d:
+                    cmpCond(pos, in, ">", "<=");
+                    break;
+                case 0x0e:
+                    cmpCond(pos, in, "<=", ">");
+                    break;
+                case 0x0f:
+                    cmpCond(pos, in, "<", ">=");
+                    break;
                 case 0x1b: {
                     String sel = pop();
                     add(pos, " sw:" + sel);
@@ -739,7 +905,12 @@ public final class As3Decompiler {
                     switchAt.put(pos, in.switchTargets);
                     break;
                 }
-                case 0xef: case 0xf0: case 0xf1: case 0xf3: case 0x09: case 0x02:
+                case 0xef:
+                case 0xf0:
+                case 0xf1:
+                case 0xf3:
+                case 0x09:
+                case 0x02:
                     break;
                 default:
                     if (in.op == null) {
@@ -758,8 +929,7 @@ public final class As3Decompiler {
         private void cmpCond(int pos, Avm2Instruction in, String takenOp, String fallOp) {
             String b = pop();
             String a = pop();
-            condAt.put(pos, new String[] { a + " " + fallOp + " " + b,
-                a + " " + takenOp + " " + b });
+            condAt.put(pos, new String[]{a + " " + fallOp + " " + b, a + " " + takenOp + " " + b});
             termAt.put(pos, Structured.COND);
             targetAt.put(pos, in.branchTarget());
         }
@@ -771,8 +941,7 @@ public final class As3Decompiler {
         }
 
         private String[] unary(String x, boolean iffalse) {
-            return iffalse ? new String[] { x, "!(" + x + ")" }
-                    : new String[] { "!(" + x + ")", x };
+            return iffalse ? new String[]{x, "!(" + x + ")"} : new String[]{"!(" + x + ")", x};
         }
 
         private String member(String obj, String name) {
@@ -780,7 +949,8 @@ public final class As3Decompiler {
         }
 
         private String callExpr(String obj, String name, String[] args) {
-            return obj.startsWith(FIND_PREFIX) ? name + "(" + argList(args) + ")"
+            return obj.startsWith(FIND_PREFIX)
+                    ? name + "(" + argList(args) + ")"
                     : obj + "." + name + "(" + argList(args) + ")";
         }
 

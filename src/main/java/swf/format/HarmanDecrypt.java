@@ -7,21 +7,19 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Decrypts HARMAN-encrypted SWFs. HARMAN (which maintains the Adobe AIR
- * runtime post-Adobe) can encrypt a SWF; the encryption is marked by a
- * lowercase leading signature byte (cWS / zWS / fWS). After decryption the
- * file is a normal CWS / ZWS / FWS image.
+ * Decrypts HARMAN-encrypted SWFs. HARMAN (which maintains the Adobe AIR runtime post-Adobe) can
+ * encrypt a SWF; the encryption is marked by a lowercase leading signature byte (cWS / zWS / fWS).
+ * After decryption the file is a normal CWS / ZWS / FWS image.
  *
- * <p>Algorithm ported from JPEXS {@code HarmanSwfEncrypt} (in turn based on
- * NathaanTFM's swfdecrypt.py): a 32-bit length is XORed with a key derived
- * from the header, the body is AES-128/CBC decrypted with a 256-bit key
- * stored (obfuscated) at the end of the file, and an IV built from the
- * header.
+ * <p>
+ * Algorithm ported from JPEXS {@code HarmanSwfEncrypt} (in turn based on NathaanTFM's
+ * swfdecrypt.py): a 32-bit length is XORed with a key derived from the header, the body is
+ * AES-128/CBC decrypted with a 256-bit key stored (obfuscated) at the end of the file, and an IV
+ * built from the header.
  */
 public final class HarmanDecrypt {
 
-    private static final String GLOBAL_KEY =
-        "Adobe AIR SDK (c) 2021 HARMAN Internation Industries Incorporated";
+    private static final String GLOBAL_KEY = "Adobe AIR SDK (c) 2021 HARMAN Internation Industries Incorporated";
 
     private HarmanDecrypt() {
     }
@@ -38,7 +36,8 @@ public final class HarmanDecrypt {
     /**
      * Decrypts {@code raw} into a normal (uppercase-signature) SWF image.
      *
-     * @throws Exception if decryption fails (wrong scheme / corrupt data)
+     * @throws Exception
+     *             if decryption fails (wrong scheme / corrupt data)
      */
     public static byte[] decrypt(byte[] raw) throws Exception {
         byte[] header = Arrays.copyOfRange(raw, 0, 8);
@@ -73,8 +72,7 @@ public final class HarmanDecrypt {
             long value = unpack(aesKeyData, i);
             if ((i & 4) == 4) {
                 value -= key;
-            }
-            else {
+            } else {
                 value += key;
             }
             aesKey[i] = (byte) (value & 0xff);
@@ -85,7 +83,7 @@ public final class HarmanDecrypt {
 
         Cipher cipher = Cipher.getInstance("AES/CBC/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(aesKey, "AES"),
-            new IvParameterSpec(aesIV));
+                new IvParameterSpec(aesIV));
         byte[] decrypted = cipher.doFinal(data);
         byte[] body = Arrays.copyOfRange(decrypted, 0, decryptedLength);
 
@@ -102,7 +100,7 @@ public final class HarmanDecrypt {
         }
         int dmod = dsum % GLOBAL_KEY.length();
         String s = GLOBAL_KEY.substring(dmod) + GLOBAL_KEY.substring(0, dmod) + " EncryptSWF "
-            + dsum;
+                + dsum;
         long ret = 0;
         for (int i = 0; i < s.length(); i++) {
             ret *= 31;
@@ -113,6 +111,6 @@ public final class HarmanDecrypt {
 
     private static long unpack(byte[] data, int start) {
         return (data[start] & 0xffL) | ((data[start + 1] & 0xffL) << 8)
-            | ((data[start + 2] & 0xffL) << 16) | ((data[start + 3] & 0xffL) << 24);
+                | ((data[start + 2] & 0xffL) << 16) | ((data[start + 3] & 0xffL) << 24);
     }
 }

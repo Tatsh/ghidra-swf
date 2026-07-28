@@ -50,20 +50,20 @@ import swf.format.SwfTag;
 import swf.format.SwfTagTypes;
 
 /**
- * A docked panel that shows the self-contained ActionScript decompilation for
- * the function under the cursor: the full class (AVM2) or action script
- * (AVM1). This is the "decompile as ActionScript" view — the built-in Ghidra
- * decompiler only produces C-like pseudocode from the p-code.
+ * A docked panel that shows the self-contained ActionScript decompilation for the function under
+ * the cursor: the full class (AVM2) or action script (AVM1). This is the "decompile as
+ * ActionScript" view — the built-in Ghidra decompiler only produces C-like pseudocode from the
+ * p-code.
  */
 public class SwfDecompilerProvider extends ComponentProvider {
 
     private static final Set<String> KEYWORDS = Set.of("package", "import", "class", "interface",
-        "extends", "implements", "public", "private", "protected", "internal", "static", "final",
-        "dynamic", "override", "native", "function", "var", "const", "get", "set", "if", "else",
-        "for", "each", "while", "do", "switch", "case", "default", "break", "continue", "return",
-        "new", "delete", "typeof", "instanceof", "is", "as", "in", "throw", "try", "catch",
-        "finally", "super", "this", "null", "true", "false", "undefined", "void", "namespace",
-        "use", "goto");
+            "extends", "implements", "public", "private", "protected", "internal", "static",
+            "final", "dynamic", "override", "native", "function", "var", "const", "get", "set",
+            "if", "else", "for", "each", "while", "do", "switch", "case", "default", "break",
+            "continue", "return", "new", "delete", "typeof", "instanceof", "is", "as", "in",
+            "throw", "try", "catch", "finally", "super", "this", "null", "true", "false",
+            "undefined", "void", "namespace", "use", "goto");
 
     private final JPanel panel;
     private final JTextPane textPane;
@@ -90,8 +90,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
     private String lastMarkedText = "";
     private Object currentHighlight;
     private boolean internalCaretChange = false;
-    private final javax.swing.text.Highlighter.HighlightPainter linePainter =
-        new javax.swing.text.DefaultHighlighter.DefaultHighlightPainter(
+    private final javax.swing.text.Highlighter.HighlightPainter linePainter = new javax.swing.text.DefaultHighlighter.DefaultHighlightPainter(
             themeColor("color.bg.currentline", new Color(0xE0, 0xE8, 0xFF)));
 
     public SwfDecompilerProvider(PluginTool tool, String owner) {
@@ -128,7 +127,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
                 String sel = textPane.getSelectedText();
                 String text = sel != null ? sel : textPane.getText();
                 java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
-                    .setContents(new java.awt.datatransfer.StringSelection(text), null);
+                        .setContents(new java.awt.datatransfer.StringSelection(text), null);
             }
         };
         copy.setToolBarData(new ToolBarData(new GIcon("icon.copy"), null));
@@ -167,25 +166,24 @@ public class SwfDecompilerProvider extends ComponentProvider {
         try {
             Files.writeString(file.toPath(), text);
             Msg.info(this, "Exported ActionScript to " + file.getAbsolutePath());
-        }
-        catch (Exception e) {
-            Msg.showError(this, panel, "Export failed", "Could not write " + file + ": "
-                + e.getMessage());
+        } catch (Exception e) {
+            Msg.showError(this, panel, "Export failed",
+                    "Could not write " + file + ": " + e.getMessage());
         }
     }
 
     private void initStyles() {
-        StyleConstants.setForeground(sKeyword, themeColor("color.fg.decompiler.keyword",
-            new Color(0x00, 0x00, 0xCC)));
+        StyleConstants.setForeground(sKeyword,
+                themeColor("color.fg.decompiler.keyword", new Color(0x00, 0x00, 0xCC)));
         StyleConstants.setBold(sKeyword, true);
-        StyleConstants.setForeground(sType, themeColor("color.fg.decompiler.type",
-            new Color(0x2B, 0x91, 0xAF)));
-        StyleConstants.setForeground(sString, themeColor("color.fg.decompiler.constant",
-            new Color(0x00, 0x80, 0x00)));
-        StyleConstants.setForeground(sNumber, themeColor("color.fg.decompiler.constant",
-            new Color(0x00, 0x80, 0x00)));
-        StyleConstants.setForeground(sComment, themeColor("color.fg.decompiler.comment",
-            new Color(0x80, 0x80, 0x80)));
+        StyleConstants.setForeground(sType,
+                themeColor("color.fg.decompiler.type", new Color(0x2B, 0x91, 0xAF)));
+        StyleConstants.setForeground(sString,
+                themeColor("color.fg.decompiler.constant", new Color(0x00, 0x80, 0x00)));
+        StyleConstants.setForeground(sNumber,
+                themeColor("color.fg.decompiler.constant", new Color(0x00, 0x80, 0x00)));
+        StyleConstants.setForeground(sComment,
+                themeColor("color.fg.decompiler.comment", new Color(0x80, 0x80, 0x80)));
         StyleConstants.setItalic(sComment, true);
     }
 
@@ -193,8 +191,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
         try {
             Color c = Gui.getColor(id);
             return c != null ? c : fallback;
-        }
-        catch (Throwable t) {
+        } catch (Throwable t) {
             return fallback;
         }
     }
@@ -218,8 +215,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
         }
         try {
             index();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             render("// ghidra-swf: could not index program: " + e.getMessage());
         }
     }
@@ -232,8 +228,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
         image = new byte[(int) block.getSize()];
         try {
             program.getMemory().getBytes(block.getStart(), image);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             return;
         }
         SwfFile swf = SwfFile.parse(image);
@@ -251,17 +246,15 @@ public class SwfDecompilerProvider extends ComponentProvider {
                 try {
                     AbcFile abc = AbcFile.parse(image, start, tag.getEndOffset(), tag.getName());
                     indexAbc(abc);
-                }
-                catch (IOException e) {
+                } catch (IOException e) {
                     // skip unparsable ABC
                 }
-            }
-            else if (code == SwfTagTypes.DO_ACTION || code == SwfTagTypes.DO_INIT_ACTION) {
+            } else if (code == SwfTagTypes.DO_ACTION || code == SwfTagTypes.DO_INIT_ACTION) {
                 long s = tag.getDataOffset();
                 if (code == SwfTagTypes.DO_INIT_ACTION) {
                     s += 2;
                 }
-                avm1Scripts.add(new long[] { s, tag.getEndOffset() });
+                avm1Scripts.add(new long[]{s, tag.getEndOffset()});
             }
         }
     }
@@ -287,9 +280,10 @@ public class SwfDecompilerProvider extends ComponentProvider {
             }
         }
         for (AbcMethodBody body : abc.bodies) {
-            avm2.put(body.codeOffset, new MethodLoc(abcIndex, body.methodIndex,
-                methodToClass.getOrDefault(body.methodIndex, -1), body.codeOffset,
-                body.codeOffset + body.codeLength));
+            avm2.put(body.codeOffset,
+                    new MethodLoc(abcIndex, body.methodIndex,
+                            methodToClass.getOrDefault(body.methodIndex, -1), body.codeOffset,
+                            body.codeOffset + body.codeLength));
         }
     }
 
@@ -334,13 +328,11 @@ public class SwfDecompilerProvider extends ComponentProvider {
         String text;
         if (loc.classIndex >= 0) {
             String key = loc.abcIndex + ":" + loc.classIndex;
-            text = classCache.computeIfAbsent(key,
-                k -> new As3Decompiler(abc).withSourceMarks(true).decompileClass(loc.classIndex,
-                    image));
-        }
-        else {
+            text = classCache.computeIfAbsent(key, k -> new As3Decompiler(abc).withSourceMarks(true)
+                    .decompileClass(loc.classIndex, image));
+        } else {
             text = new As3Decompiler(abc).withSourceMarks(true).decompileMethod(loc.methodIndex,
-                image);
+                    image);
         }
         render(text);
         highlightAddress(off);
@@ -348,17 +340,16 @@ public class SwfDecompilerProvider extends ComponentProvider {
 
     private void showAvm1(long[] script, long off) {
         String key = "avm1:" + script[0];
-        String text = classCache.computeIfAbsent(key,
-            k -> new Avm1Decompiler(image).withSourceMarks(true).decompile(script[0], script[1],
-                0));
+        String text = classCache.computeIfAbsent(key, k -> new Avm1Decompiler(image)
+                .withSourceMarks(true).decompile(script[0], script[1], 0));
         render(text);
         highlightAddress(off);
     }
 
     /**
-     * Fills the pane with {@code marked} text (which carries invisible
-     * source-address markers), stripping the markers for display, recording the
-     * address&rarr;line ranges, and applying ActionScript highlighting.
+     * Fills the pane with {@code marked} text (which carries invisible source-address markers),
+     * stripping the markers for display, recording the address&rarr;line ranges, and applying
+     * ActionScript highlighting.
      */
     private void render(String marked) {
         if (marked.equals(lastMarkedText)) {
@@ -378,8 +369,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
                 if (b > a) {
                     try {
                         addr = Long.parseLong(line.substring(a + 1, b));
-                    }
-                    catch (NumberFormatException ignore) {
+                    } catch (NumberFormatException ignore) {
                         addr = -1;
                     }
                     shown = line.substring(0, a) + line.substring(b + 1);
@@ -388,7 +378,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
             int start = docPos;
             int end = start + shown.length();
             if (addr >= 0) {
-                lineByAddr.put(addr, new int[] { start, end });
+                lineByAddr.put(addr, new int[]{start, end});
                 addrByOffset.put(start, addr);
             }
             display.append(shown).append('\n');
@@ -398,8 +388,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
         try {
             doc.remove(0, doc.getLength());
             doc.insertString(0, display.toString(), null);
-        }
-        catch (BadLocationException e) {
+        } catch (BadLocationException e) {
             return;
         }
         highlight(display.toString(), doc);
@@ -421,8 +410,8 @@ public class SwfDecompilerProvider extends ComponentProvider {
         }
         int[] range = e.getValue();
         try {
-            currentHighlight = hl.addHighlight(range[0], Math.min(range[1] + 1,
-                textPane.getDocument().getLength()), linePainter);
+            currentHighlight = hl.addHighlight(range[0],
+                    Math.min(range[1] + 1, textPane.getDocument().getLength()), linePainter);
             // Keep the caret on the synced line so subsequent arrow-key moves
             // are relative to it, but only move it when it is not already on
             // that line (so Left/Right within a line is not disrupted).
@@ -437,8 +426,7 @@ public class SwfDecompilerProvider extends ComponentProvider {
                 r.height += 40;
                 textPane.scrollRectToVisible(r);
             }
-        }
-        catch (BadLocationException ignore) {
+        } catch (BadLocationException ignore) {
             // out of range; ignore
         }
     }
@@ -455,14 +443,12 @@ public class SwfDecompilerProvider extends ComponentProvider {
                 }
                 doc.setCharacterAttributes(i, j - i, sComment, true);
                 i = j;
-            }
-            else if (c == '/' && i + 1 < n && s.charAt(i + 1) == '*') {
+            } else if (c == '/' && i + 1 < n && s.charAt(i + 1) == '*') {
                 int j = s.indexOf("*/", i + 2);
                 j = j < 0 ? n : j + 2;
                 doc.setCharacterAttributes(i, j - i, sComment, true);
                 i = j;
-            }
-            else if (c == '"') {
+            } else if (c == '"') {
                 int j = i + 1;
                 while (j < n && !(s.charAt(j) == '"' && s.charAt(j - 1) != '\\')) {
                     j++;
@@ -470,17 +456,15 @@ public class SwfDecompilerProvider extends ComponentProvider {
                 j = j < n ? j + 1 : n;
                 doc.setCharacterAttributes(i, j - i, sString, true);
                 i = j;
-            }
-            else if (Character.isDigit(c)) {
+            } else if (Character.isDigit(c)) {
                 int j = i;
                 while (j < n && (Character.isLetterOrDigit(s.charAt(j)) || s.charAt(j) == '.'
-                    || s.charAt(j) == 'x')) {
+                        || s.charAt(j) == 'x')) {
                     j++;
                 }
                 doc.setCharacterAttributes(i, j - i, sNumber, true);
                 i = j;
-            }
-            else if (Character.isJavaIdentifierStart(c)) {
+            } else if (Character.isJavaIdentifierStart(c)) {
                 int j = i;
                 while (j < n && Character.isJavaIdentifierPart(s.charAt(j))) {
                     j++;
@@ -488,13 +472,11 @@ public class SwfDecompilerProvider extends ComponentProvider {
                 String word = s.substring(i, j);
                 if (KEYWORDS.contains(word)) {
                     doc.setCharacterAttributes(i, j - i, sKeyword, true);
-                }
-                else if (Character.isUpperCase(c)) {
+                } else if (Character.isUpperCase(c)) {
                     doc.setCharacterAttributes(i, j - i, sType, true);
                 }
                 i = j;
-            }
-            else {
+            } else {
                 i++;
             }
         }
