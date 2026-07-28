@@ -18,6 +18,7 @@ bkpt
 blit
 brtgt
 bsky
+buildscript
 buttoncondaction
 callfunction
 callmethod
@@ -171,6 +172,7 @@ noncompliant
 nonstop
 oneline
 pcodeop
+penable
 pentry
 pghidra
 plen
