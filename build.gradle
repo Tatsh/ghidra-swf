@@ -71,10 +71,17 @@ test {
 	}
 }
 
+// Optional Spotless formatting, kept off the default path so `buildExtension` stays offline.
+// Enable with `-PenableSpotless`, for example `./gradlew -PenableSpotless spotlessApply`.
+if (project.hasProperty('enableSpotless')) {
+	apply from: 'gradle/spotless.gradle'
+}
+
 // Exclude non-extension files from the built extension archive.
 buildExtension.exclude 'refs/**'
 buildExtension.exclude '.git/**'
 buildExtension.exclude '.gradle/**'
+buildExtension.exclude 'gradle/spotless.gradle'
 buildExtension.exclude '.claude/**'
 buildExtension.exclude 'dist/**'
 buildExtension.exclude '**/*.output'

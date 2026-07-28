@@ -79,10 +79,10 @@ The extension archive is written to `dist/`.
   the first time; the extension itself has no external runtime dependencies).
 - **Formatting** — Java uses 4-space indentation, no tabs, and 100-column lines. `.editorconfig`
   captures this for any editor; `config/eclipse-formatter.xml` is an Eclipse JDT profile for the
-  Eclipse IDE, the VS Code Java extension, or [Spotless](https://github.com/diffplug/spotless)
-  (`eclipse().configFile 'config/eclipse-formatter.xml'`). Spotless is intentionally not wired into
-  `build.gradle` so `buildExtension` stays fully offline-capable; add it to your local build if you
-  want `./gradlew spotlessApply` enforcement.
+  Eclipse IDE, the VS Code Java extension, or [Spotless](https://github.com/diffplug/spotless).
+  Spotless is wired in behind the `enableSpotless` project property so `buildExtension` stays fully
+  offline-capable by default; run `./gradlew -PenableSpotless spotlessApply` to format (or
+  `spotlessCheck` to verify). The wiring lives in `gradle/spotless.gradle`.
 
 ## Installing
 

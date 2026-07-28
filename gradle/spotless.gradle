@@ -1,0 +1,37 @@
+// Opt-in Spotless wiring: apply the Eclipse JDT formatter profile in
+// config/eclipse-formatter.xml (4-space indent, no tabs, 100-column) to the
+// Java sources. Kept out of build.gradle and behind the `enableSpotless`
+// project property so `buildExtension` stays fully offline-capable; this
+// script's buildscript block (and its plugin-portal fetch) runs only when the
+// script is applied.
+//
+// Enable with, for example:
+//     ./gradlew -PenableSpotless spotlessApply
+//     ./gradlew -PenableSpotless spotlessCheck
+buildscript {
+	repositories {
+		mavenCentral()
+	}
+	dependencies {
+		classpath 'com.diffplug.spotless:spotless-plugin-gradle:6.25.0'
+	}
+}
+
+// Apply by implementation class, not id: a plugin put on the classpath by this
+// script's own buildscript block is not registered by id when the script is
+// pulled in with `apply from:`.
+apply plugin: com.diffplug.gradle.spotless.SpotlessPlugin
+
+// Spotless resolves the Eclipse JDT formatter jars from the project repositories.
+repositories {
+	mavenCentral()
+}
+
+spotless {
+	java {
+		target 'src/**/*.java'
+		eclipse().configFile rootProject.file('config/eclipse-formatter.xml')
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+}
