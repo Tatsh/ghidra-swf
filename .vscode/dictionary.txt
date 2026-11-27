@@ -3,7 +3,6 @@ adpcm
 alnum
 analyzer
 analyzers
-Ångström
 antoniovazquezblanco
 aoff
 applytype
@@ -40,7 +39,6 @@ codegen
 constantpool
 constructprop
 constructsuper
-cooldown
 coveragerc
 cpool
 cspec
@@ -170,6 +168,8 @@ nextname
 nextvalue
 noncompliant
 nonstop
+noone
+numpydoc
 oneline
 pcodeop
 penable
@@ -216,6 +216,7 @@ returnvoid
 ripgreprc
 rshift
 rtqname
+sbclaude
 schemafile
 setglobalslot
 setlocal
@@ -284,10 +285,10 @@ waitforframe
 winget
 wiswa
 wiswa's
-worktree
 xattr
 xelem
 xffffffff
 yarnrc
 zext
 zizmor
+Ångström
