@@ -5,12 +5,18 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/build.yml':
         - 'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0'
+        - 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093'
+        - 'actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3'
         - 'actions/setup-java@v4'
+        - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
         - 'actions/upload-artifact@v4'
+        - 'antoniovazquezblanco/setup-ghidra@84c1c35a1022181ba1b5b361513f3598a5dc6c2b'
         - 'antoniovazquezblanco/setup-ghidra@v2.0.16'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0'
+        - 'actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3'
         - 'actions/setup-java@v4'
+        - 'antoniovazquezblanco/setup-ghidra@84c1c35a1022181ba1b5b361513f3598a5dc6c2b'
         - 'antoniovazquezblanco/setup-ghidra@v2.0.16'
         - 'github/codeql-action@8aad20d150bbac5944a9f9d289da16a4b0d87c1e'
     '.github/workflows/markdownlint.yml':
@@ -24,8 +30,11 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
     '.github/workflows/tests.yml':
         - 'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0'
+        - 'actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3'
         - 'actions/setup-java@v4'
+        - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
         - 'actions/upload-artifact@v4'
+        - 'antoniovazquezblanco/setup-ghidra@84c1c35a1022181ba1b5b361513f3598a5dc6c2b'
         - 'antoniovazquezblanco/setup-ghidra@v2.0.16'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
@@ -43,16 +52,36 @@ dependencies:
         commit: 'sha1-9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093':
+        ref: 'v4.3.0'
+        commit: 'sha1-d3f86a106a0bac45b974a628896c90dbdf5c8093'
+        owner_id: 44036562
+        repo_id: 192626254
+    'actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3':
+        ref: 'v4.9.1'
+        commit: 'sha1-cf277c60eb25467037889841efdb72551f06f6c3'
+        owner_id: 44036562
+        repo_id: 196057608
     'actions/setup-java@v4':
         ref: 'v4'
         commit: 'sha1-cf277c60eb25467037889841efdb72551f06f6c3'
         owner_id: 44036562
         repo_id: 196057608
+    'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02':
+        ref: 'v4.6.2'
+        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+        owner_id: 44036562
+        repo_id: 192625955
     'actions/upload-artifact@v4':
         ref: 'v4'
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
+    'antoniovazquezblanco/setup-ghidra@84c1c35a1022181ba1b5b361513f3598a5dc6c2b':
+        ref: 'v2.0.16'
+        commit: 'sha1-84c1c35a1022181ba1b5b361513f3598a5dc6c2b'
+        owner_id: 304193
+        repo_id: 725316581
     'antoniovazquezblanco/setup-ghidra@v2.0.16':
         ref: 'v2.0.16'
         commit: 'sha1-84c1c35a1022181ba1b5b361513f3598a5dc6c2b'
