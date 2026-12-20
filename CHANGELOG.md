@@ -9,12 +9,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [unreleased]
 
+## [0.0.1] - 2026-12-20
+
 ### Added
 
+- SWF loader for `FWS`, `CWS`, and `ZWS` movies (including HARMAN-encrypted SWFs), AVM1 and AVM2
+  SLEIGH processors, an ABC parser and analyzer, an AVM1 analyzer, and an ActionScript decompiler
+  with a docked **ActionScript** panel.
+- Release archives built for Ghidra 12.1.2, 12.1.3, 12.1.4, and 12.2.
 - SWF resource extraction:
   - A docked **SWF Resources** panel (the _SWF resources view_ plugin) that lists embedded sounds,
-    images, and binary-data assets with their address, name, type, and size. Double-click a row to
-    jump to the defining tag.
+    images, and binary-data assets with address, name, type, and size. Double-click a row to jump
+    to the defining tag.
   - **Export Selected** and **Export All** toolbar buttons that write repaired, self-contained
     files to a chosen folder.
   - Sounds are exported as MP3 (the `SeekSamples` prefix stripped and streaming sound reassembled
@@ -27,10 +33,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- The loader now lays down data across the whole image so nothing is left undefined: every tag's
-  `RECORDHEADER` is typed, labels reflect exported asset names, understood Flash-specific tag
-  headers are applied (the movie header `FrameSize`, `FrameRate`, and `FrameCount`), and remaining
-  data-tag payloads are filled as byte arrays.
+- The loader now defines data across the whole image with no undefined bytes remaining. Every
+  tag's `RECORDHEADER` is typed, labels reflect exported asset names, understood Flash-specific
+  tag headers are applied (the movie header `FrameSize`, `FrameRate`, and `FrameCount`), and
+  remaining data-tag payloads are filled as byte arrays.
 - The AVM1 analyzer now marks the movie execution entry point (the first top-level `DoAction`),
   fills undefined payload bytes, and renames script functions to `SCR_<addr>` with idempotent
   re-analysis.
@@ -40,9 +46,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The AS3 decompiler can collect fully-qualified imported class names to populate Ghidra's Imports
   node.
 
-## [0.0.1] - 2026-00-00
-
-First version.
-
-[unreleased]: https://github.com/Tatsh/ghidra-swf/compare/v0.0.0...HEAD
-[0.0.1]: https://github.com/Tatsh/ghidra-swf/releases/tag/v0.0.0
+[unreleased]: https://github.com/Tatsh/ghidra-swf/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/Tatsh/ghidra-swf/releases/tag/v0.0.1
