@@ -9,8 +9,7 @@
 [![Stargazers](https://img.shields.io/github/stars/Tatsh/ghidra-swf?logo=github&style=flat)](https://github.com/Tatsh/ghidra-swf/stargazers)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/Tatsh/ghidra-swf/master.svg)](https://results.pre-commit.ci/latest/github/Tatsh/ghidra-swf/master)
 [![Prettier](https://img.shields.io/badge/Prettier-black?logo=prettier)](https://prettier.io/)
-[![Tests](https://github.com/Tatsh/mpv-netrc/actions/workflows/tests.yml/badge.svg)](https://github.com/Tatsh/mpv-netrc/actions/workflows/tests.yml)
-[![Coverage Status](https://coveralls.io/repos/github/Tatsh/mpv-netrc/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/mpv-netrc?branch=master)
+[![Tests](https://github.com/Tatsh/ghidra-swf/actions/workflows/tests.yml/badge.svg)](https://github.com/Tatsh/ghidra-swf/actions/workflows/tests.yml)
 
 [![@Tatsh](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpublic.api.bsky.app%2Fxrpc%2Fapp.bsky.actor.getProfile%2F%3Factor=did%3Aplc%3Auq42idtvuccnmtl57nsucz72&query=%24.followersCount&label=Follow+%40Tatsh&logo=bluesky&style=social)](https://bsky.app/profile/Tatsh.bsky.social)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Tatsh-black?logo=buymeacoffee)](https://buymeacoffee.com/Tatsh)

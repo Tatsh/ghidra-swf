@@ -6,12 +6,8 @@
   description: 'A Ghidra extension for viewing Adobe Flash files.',
   custom_project_badges: [
     {
-      anchor: '[![Tests](https://github.com/Tatsh/mpv-netrc/actions/workflows/tests.yml/badge.svg)]',
-      href: 'https://github.com/Tatsh/mpv-netrc/actions/workflows/tests.yml',
-    },
-    {
-      anchor: '[![Coverage Status](https://coveralls.io/repos/github/Tatsh/mpv-netrc/badge.svg?branch=master)]',
-      href: 'https://coveralls.io/github/Tatsh/mpv-netrc?branch=master',
+      anchor: '[![Tests](https://github.com/Tatsh/ghidra-swf/actions/workflows/tests.yml/badge.svg)]',
+      href: 'https://github.com/Tatsh/ghidra-swf/actions/workflows/tests.yml',
     },
   ],
   license: 'MIT',
