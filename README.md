@@ -4,7 +4,7 @@
 
 [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/ghidra-swf)](https://github.com/Tatsh/ghidra-swf/tags)
 [![License](https://img.shields.io/github/license/Tatsh/ghidra-swf)](https://github.com/Tatsh/ghidra-swf/blob/master/LICENSE.txt)
-[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/ghidra-swf/v0.0.0/master)](https://github.com/Tatsh/ghidra-swf/compare/v0.0.0...master)
+[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/ghidra-swf/v0.0.1/master)](https://github.com/Tatsh/ghidra-swf/compare/v0.0.1...master)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot)](https://github.com/dependabot)
 [![Stargazers](https://img.shields.io/github/stars/Tatsh/ghidra-swf?logo=github&style=flat)](https://github.com/Tatsh/ghidra-swf/stargazers)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/Tatsh/ghidra-swf/master.svg)](https://results.pre-commit.ci/latest/github/Tatsh/ghidra-swf/master)

@@ -1,7 +1,7 @@
 {
   uses_user_defaults: true,
   project_name: 'ghidra-swf',
-  version: '0.0.0',
+  version: '0.0.1',
   keywords: ['actionscript', 'flash', 'ghidra', 'swf'],
   description: 'A Ghidra extension for viewing Adobe Flash files.',
   custom_project_badges: [
