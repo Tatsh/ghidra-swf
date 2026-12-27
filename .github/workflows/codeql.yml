@@ -20,12 +20,12 @@ jobs:
           cache: 'gradle'
       - if: "matrix.language == 'java-kotlin'"
         name: 'Set up Ghidra'
-        uses: 'antoniovazquezblanco/setup-ghidra@0fc46ae2ec2e5ff00966c5ee827e97b144be9872'
+        uses: 'antoniovazquezblanco/setup-ghidra@441f19f6bfad6c86303fba088b5727e809db93e1'
         with:
           auth_token: '${{ secrets.GITHUB_TOKEN }}'
           version: '12.1.2'
       - name: 'Initialize CodeQL'
-        uses: 'github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3'
+        uses: 'github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         with:
           build-mode: '${{ matrix.build-mode }}'
           languages: '${{ matrix.language }}'
@@ -33,7 +33,7 @@ jobs:
         name: 'Build (manual)'
         run: './gradlew compileJava'
       - name: 'Perform CodeQL analysis'
-        uses: 'github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3'
+        uses: 'github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         with:
           category: '/language:${{ matrix.language }}'
     strategy:
