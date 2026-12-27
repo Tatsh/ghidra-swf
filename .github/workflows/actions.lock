@@ -8,12 +8,12 @@ workflows:
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
         - 'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'antoniovazquezblanco/setup-ghidra@0fc46ae2ec2e5ff00966c5ee827e97b144be9872'
+        - 'antoniovazquezblanco/setup-ghidra@441f19f6bfad6c86303fba088b5727e809db93e1'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880'
-        - 'antoniovazquezblanco/setup-ghidra@0fc46ae2ec2e5ff00966c5ee827e97b144be9872'
-        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
+        - 'antoniovazquezblanco/setup-ghidra@441f19f6bfad6c86303fba088b5727e809db93e1'
+        - 'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
     '.github/workflows/markdownlint.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -27,7 +27,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'antoniovazquezblanco/setup-ghidra@0fc46ae2ec2e5ff00966c5ee827e97b144be9872'
+        - 'antoniovazquezblanco/setup-ghidra@441f19f6bfad6c86303fba088b5727e809db93e1'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
         ref: 'v6.1.0'
@@ -54,13 +54,13 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'antoniovazquezblanco/setup-ghidra@0fc46ae2ec2e5ff00966c5ee827e97b144be9872':
-        ref: 'v2.3.1'
-        commit: 'sha1-0fc46ae2ec2e5ff00966c5ee827e97b144be9872'
+    'antoniovazquezblanco/setup-ghidra@441f19f6bfad6c86303fba088b5727e809db93e1':
+        ref: 'v2.3.2'
+        commit: 'sha1-441f19f6bfad6c86303fba088b5727e809db93e1'
         owner_id: 304193
         repo_id: 725316581
-    'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3':
-        ref: 'v4.39.6'
-        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
+    'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878

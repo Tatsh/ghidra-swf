@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '${{ matrix.java }}'
       - name: 'Set up Ghidra'
-        uses: 'antoniovazquezblanco/setup-ghidra@0fc46ae2ec2e5ff00966c5ee827e97b144be9872'
+        uses: 'antoniovazquezblanco/setup-ghidra@441f19f6bfad6c86303fba088b5727e809db93e1'
         with:
           auth_token: '${{ secrets.GITHUB_TOKEN }}'
           version: '${{ matrix.ghidra }}'
